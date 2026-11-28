@@ -32738,3 +32738,85 @@ Code-Änderung erfolgte.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-11-28, ca. 22:11 UTC (188. Lauf)
+
+**Vorbereitung:** `it-chef/auto` direkt von `origin/it-chef/auto`
+übernommen (letzter Commit: 187. Lauf, `f139ef3`, ca. 02:10 UTC am
+28.11. — spürbare Lücke von rund 20 Stunden seit dem letzten Lauf,
+offenbar ein ausgefallener Zeitplan-Lauf dazwischen, ohne Auswirkung auf
+den Branch-Stand). `git fetch`/`git log it-chef/auto..origin/main` leer
+— `origin/main` (unverändert seit `fe1300e`, 2026-10-23) weiterhin
+vollständig in `it-chef/auto` enthalten, kein Merge nötig. `npm ci`
+fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b` (0 Fehler), `npm
+run lint` (0 Fehler), `npx vitest run` (88 Testdateien, 597 Tests, alle
+grün), `npm audit` (0 Schwachstellen) — identisch zum Endstand des
+187. Laufs.
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+gegen die vier Sicherheitskriterien durchgesehen — alle offenen Punkte
+bleiben aus denselben, seit vielen Läufen dokumentierten Gründen
+blockiert (Base44/Auth 2.x, Gemini-Zugangsdaten 4.1-4.3, fehlende
+Item-/Provider-URL-/Kostenfelder in `TripDraft` für 6.2/6.6/6.7/7.12,
+Zug/Bus/Fähre-Datenquelle 5.7, Produktentscheidungen Deal-Finder/
+Premium/Loyalty 8.5-8.9/8.12). `reports/it-chef.md`/
+`reports/marketing-chef.md`/`reports/support-chef.md` gegengeprüft:
+alle drei unverändert vom 23.10. (keine neuen Funde der
+plattform-verwalteten Kanäle); die darin erneut aufgeführten Punkte
+(uneinheitliche Lösch-Warnungen, Checklisten-Persistenz, ungenutzte
+`recharts`-Abhängigkeit, unverdrahtete `TrainCard`/`TrainResults`,
+PR #34/#38) bleiben wie in den Läufen 178-187 dokumentiert entweder eine
+echte Produktabwägung (Kriterium 2/3) oder eine Abhängigkeits-/
+Architekturänderung außerhalb des sicheren Ein-Zeiler-Rahmens.
+
+Zusätzliche eigene Stichprobe mit bewusst anderen Schwerpunkten als die
+letzten Läufe:
+- `src/components/trip/EditMode.tsx`: Aktivitäten-Preisfeld (`price:
+  string | null`) gezielt auf fehlende Zahlenvalidierung geprüft (freier
+  Text statt `type="number"`, keine Negativ-/Nicht-Zahl-Prüfung). Kein
+  objektiv behebbarer Bug: `TripActivity.price` ist bewusst ein freier
+  String ohne Berechnung (6.6/6.7 `CostBreakdown`/`calculateCosts` sind
+  deshalb weiterhin blockiert), eine Zahlen-Validierung einzuführen wäre
+  eine neue, nicht angeforderte Funktion statt eines Ein-Zeiler-Fixes.
+- `src/lib/ai/mockConcierge.ts`/`useConcierge.ts` komplett erneut
+  gelesen, diesmal mit Fokus auf Wortgrenzen-Regex und Timeout-Race
+  zwischen `sendMessage()`-Aufrufen: beides bereits korrekt (Wortgrenzen
+  für kurze Begriffe, `replyTimeoutRef`-Cleanup vor jedem neuen
+  Timeout). Kein Fund.
+- `src/components/chat/ChatInput.tsx`: Mikrofon-Cleanup beim Unmount
+  (`recognitionRef.current?.stop()`) sowie Fehlerzustand nach
+  gescheiterter Spracherkennung geprüft — beides korrekt verdrahtet
+  (`role="status"` auf der Fehlermeldung). Kein Fund.
+- `src/lib/trip/cartTotals.ts`/`calculateProgress.ts` auf Division-durch-
+  Null und Degenerierte-Eingaben geprüft: beide Nenner sind feste,
+  nicht-leere Konstanten (`PROGRESS_COMPONENTS.length`), kein
+  Laufzeitrisiko.
+- Codeweit nach `@ts-ignore`, `eslint-disable`, `as any` und
+  nachgestellten Non-Null-Assertions (`!.`) gesucht: 0 Treffer außerhalb
+  eines harmlosen Regex-Literals (`mockAdvisor.ts`). Ebenso nach
+  TODO/FIXME/XXX-Kommentaren gesucht: 0 Treffer im `src`-Baum.
+- `src/routes.tsx` gegen `src/lib/nav-config.ts` abgeglichen (jeder
+  `allRoutes`-Pfad entweder in `builtRoutes` oder bewusst als
+  `PlaceholderPage` geroutet, keine toten/doppelten Pfade): konsistent,
+  kein Fund.
+- `src/components/layout/ErrorBoundary.tsx` auf Reset-Verhalten nach
+  einem Fehler geprüft: "Zur Startseite" nutzt bewusst ein echtes
+  `<a href="/">` (voller Reload) statt eines Router-`Link`s, daher kein
+  Hängenbleiben im Fehlerzustand nach Navigation. Kein Fund.
+- `src/pages/Einstellungen.tsx`/`src/pages/Preisalarme.tsx` gelesen:
+  beide bewusst dokumentierter, reiner Demo-State ohne Persistenz
+  (gleiches Muster wie `Favoriten.tsx`), keine neuen Funde.
+
+Kein neuer Fund, der alle vier Kriterien erfüllt.
+
+**Ergebnis:** Kein neuer sicherer Punkt für einen autonomen Lauf
+gefunden. Keine Code-Änderung außer diesem Log-Eintrag.
+
+**Geprüft:** Baseline (`npx tsc -b`, `npm run lint`, `npx vitest run`,
+`npm audit`) wie oben — unverändert zum 187. Lauf, da keine
+Code-Änderung erfolgte.
+
+**Checkbox aktualisiert:** keine (keine Code-Änderung).
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
