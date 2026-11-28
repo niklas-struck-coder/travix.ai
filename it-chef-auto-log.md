@@ -32820,3 +32820,79 @@ Code-Änderung erfolgte.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-11-28, ca. 23:10 UTC (189. Lauf)
+
+**Vorbereitung:** `it-chef/auto` direkt von `origin/it-chef/auto`
+übernommen (letzter Commit: 188. Lauf, `c1bbd72`, ca. 22:11 UTC).
+`git log it-chef/auto..origin/main` leer — `origin/main` (unverändert
+seit `fe1300e`, 2026-10-23) weiterhin vollständig in `it-chef/auto`
+enthalten, kein Merge nötig. `npm ci` fehlerfrei, Baseline frisch
+durchlaufen: `npx tsc -b` (0 Fehler), `npm run lint` (0 Fehler), `npx
+vitest run` (88 Testdateien, 597 Tests, alle grün), `npm audit` (0
+Schwachstellen) — identisch zum Endstand des 188. Laufs.
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+gegen die vier Sicherheitskriterien durchgesehen — alle offenen Punkte
+bleiben aus denselben, seit vielen Läufen dokumentierten Gründen
+blockiert (Base44/Auth 2.x, Gemini-Zugangsdaten 4.1-4.3, Zug/Bus/Fähre-
+Datenquelle 5.7, fehlende Item-/Provider-URL-/Kostenfelder in
+`TripDraft` für 6.2/6.6/6.7/7.12, Mehrfach-Chat-Historie-Architektur
+7.4, Produktentscheidungen Deal-Finder/Premium/Loyalty 8.2-8.9/8.12).
+`reports/it-chef.md`/`reports/support-chef.md`/`reports/marketing-
+chef.md` gegengeprüft: Inhalt unverändert vom 23.10. (nur Dateizeit-
+stempel neuer, vermutlich durch einen Checkout), alle darin genannten
+Punkte bleiben wie in den Läufen 178-188 dokumentiert entweder eine
+echte Produktabwägung oder eine Abhängigkeits-/Architekturänderung
+außerhalb des sicheren Ein-Zeiler-Rahmens.
+
+Zusätzliche eigene Stichprobe mit bewusst anderen Schwerpunkten als die
+letzten Läufe:
+- Testabdeckung über ein eigenes Tooling statt nur Dateiliste zu prüfen
+  versucht (`npx vitest run --coverage`): `@vitest/coverage-v8` ist
+  nicht installiert, eine neue Dev-Abhängigkeit für diesen Zweck
+  einzuführen wäre keine Ein-Zeiler-Korrektur. Kein Fund auf diesem Weg.
+- `aria-current` codeweit gesucht: einziger expliziter Treffer ist der
+  bereits vorhandene `Kalender.tsx`-Gebrauch für den heutigen Tag. Die
+  Navigation (`Sidebar.tsx`/`MobileNav.tsx`) braucht keinen eigenen
+  Code dafür — beide nutzen `NavLink` aus `react-router-dom`, das
+  `aria-current="page"` auf dem aktiven Link automatisch setzt. Kein
+  Fund.
+- Alle statischen `id="..."`-Attribute codeweit gesucht (14 Treffer) und
+  einzeln geprüft, ob ein zugehöriges Element mehrfach gleichzeitig im
+  DOM landen könnte (Formular in einer Liste gerendert): Einziger
+  Grenzfall war `EditMode.tsx`s `id="activity-name"`/`id="activity-
+  price"` fürs "Neue Aktivität hinzufügen"-Formular — die Preis-Inputs
+  der bestehenden Aktivitäten in derselben Liste nutzen bereits bewusst
+  `aria-label` statt `id`/`htmlFor` (siehe Kommentar in der Datei), die
+  beiden statischen IDs kommen nur je einmal pro offenem Dialog vor.
+  Kein Fund.
+- `index.html` gegen fehlendes `lang`-Attribut/Meta-Tags geprüft:
+  `lang="de"` bereits gesetzt, Titel und Viewport-Meta korrekt. Kein
+  Fund.
+- `console.log`/`console.debug`/`console.warn` codeweit erneut gesucht:
+  0 Treffer. Alle sechs `catch`-Stellen (`useChat.ts` dreimal,
+  `tripStorage.ts` zweimal, `duffel/client.ts` einmal) einzeln erneut
+  gelesen: jede setzt einen konkreten Fehlerzustand mit ehrlicher
+  deutscher Meldung statt den Fehler stillschweigend zu verschlucken.
+  Kein Fund.
+- `npm outdated`/`npm update --dry-run` erneut versucht: mehrere Pakete
+  haben ein `wanted` über `current` (u. a. `react`, `framer-motion`,
+  `tailwindcss`, `eslint`, `jsdom`), aber `npm update` scheitert
+  weiterhin reproduzierbar mit demselben `@npmcli/arborist`-Fehler
+  (`Cannot read properties of null (reading 'edgesOut')`) wie seit dem
+  130. Lauf — kein neuer Fund, derselbe dokumentierte Blocker.
+
+Kein neuer Fund, der alle vier Kriterien erfüllt.
+
+**Ergebnis:** Kein neuer sicherer Punkt für einen autonomen Lauf
+gefunden. Keine Code-Änderung außer diesem Log-Eintrag.
+
+**Geprüft:** Baseline (`npx tsc -b`, `npm run lint`, `npx vitest run`,
+`npm audit`) wie oben — unverändert zum 188. Lauf, da keine
+Code-Änderung erfolgte.
+
+**Checkbox aktualisiert:** keine (keine Code-Änderung).
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
