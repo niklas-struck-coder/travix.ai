@@ -33177,3 +33177,78 @@ Checkbox selbst bewusst nicht abgehakt (s.o.).
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-11-29, ca. 23:15 UTC (194. Lauf — kein neuer sicherer Punkt gefunden)
+
+**Vorbereitung:** `it-chef/auto` direkt von `origin/it-chef/auto`
+übernommen (letzter Commit: 193. Lauf, `7096069`, ca. 03:10 UTC,
+Kartenansicht-Code-Splitting). `git log it-chef/auto..origin/main` leer
+— `origin/main` (unverändert seit `fe1300e`, 2026-10-23) weiterhin
+vollständig in `it-chef/auto` enthalten, kein Merge nötig. `npm ci`
+fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b` (0 Fehler), `npm
+run lint` (0 Fehler), `npx vitest run` (88 Testdateien, 598 Tests,
+alle grün), `npm run build` (0 Typfehler, Hauptbundle weiterhin 660.00
+kB / 200.54 kB gzip plus eigener `Kartenansicht`-Chunk, unveränderte
+Warnung "Some chunks are larger than 500 kB"), `npm audit` (0
+Schwachstellen) — identisch zum Endstand des 193. Laufs.
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+gegen die vier Sicherheitskriterien durchgesehen — alle offenen Punkte
+bleiben aus denselben, seit vielen Läufen dokumentierten Gründen
+blockiert (Base44/Auth 2.x, Gemini-Zugangsdaten 4.1-4.3, Zug/Bus/Fähre-
+Datenquelle 5.7, fehlende Item-/Provider-URL-/Kostenfelder in
+`TripDraft` für 6.2/6.6/6.7/7.12, Mehrfach-Chat-Historie-Architektur
+7.4, Produktentscheidungen Deal-Finder/Premium/Loyalty 8.2-8.9/8.12,
+Rechtstexte).
+
+Eigene, unabhängige Bug-/Verbesserungssuche heute (inkl. eines
+Explore-Subagenten mit eigenem Fokus auf Icon-Buttons ohne Label,
+Klick-Handler ohne Tastaturzugriff, offensichtliche Logikfehler):
+- Icon-only `<Button>`/`<button>` codeweit geprüft (u.a. `ChatInput.tsx`,
+  `KiChat.tsx`, `Buchung.tsx`, `Kalender.tsx`, `Sidebar.tsx`,
+  `EditMode.tsx`, alle Lösch-Buttons in `Favoriten.tsx`/`Angebote.tsx`/
+  `Aktivitaeten.tsx`/`Preisalarme.tsx`/`Warenkorb.tsx`/
+  `Reiseentwuerfe.tsx`): jeder hat bereits `aria-label` oder `sr-only`-
+  Text. Kein Fund.
+- `onClick` codeweit auf `<div>`/`<span>` ohne `role="button"`/
+  `tabIndex`/`onKeyDown` gesucht: alle `onClick`-Handler sitzen auf
+  echten `<Button>`/`<button>`-Elementen. Kein Fund.
+- `animate-pulse`/`animate-spin`/`animate-bounce` codeweit gesucht (3
+  Treffer: `FlightWizard.tsx`, `HotelWizard.tsx`, `ChatInput.tsx`) —
+  alle drei nutzen bereits `useReducedMotion()` (seit 145. Lauf). Kein
+  Fund.
+- `role="status"`/`aria-live` in den Haupt-Chat-Seiten (`KiChat.tsx`,
+  `Urlaubsmodus.tsx`) erneut geprüft — beide haben bereits das
+  `role="log"`+`aria-live="polite"`-Muster (seit 166./167. Lauf). Kein
+  Fund.
+- `TODO`/`FIXME`/`XXX`, `console.log(`, `<img` ohne `alt=`, `parseInt(`
+  ohne Radix, `it.skip`/`describe.skip` codeweit gesucht: jeweils 0
+  Treffer außerhalb von Tests bzw. bereits korrekt. Kein Fund.
+- `src/lib/trip/calendarUtils.ts` (Monatsraster, Trip-Tagesabgleich)
+  erneut Zeile für Zeile gelesen: konsistent lokale `Date`-Konstruktion
+  und -Auslese (kein Mix mit UTC), kein Lissabon-Zeit-Drift-artiger Bug.
+- Weitere mögliche Code-Splitting-Kandidaten neben der bereits
+  umgesetzten `Kartenansicht` gesucht (`recharts`/`framer-motion`-
+  Nutzung codeweit durchsucht): `recharts` hat weiterhin 0 Treffer in
+  `src/` (bleibt für die blockierte Aufgabe 7.12 unangetastet, wie seit
+  Vorläufen dokumentiert), `framer-motion` wird in 25 Dateien quer durch
+  die App genutzt (u. a. für Seitenübergänge) und lässt sich nicht ohne
+  Funktionsverlust aus dem Hauptbundle herauslösen. Kein neuer Fund.
+- `npm outdated`/`npm update --dry-run` erneut versucht: scheitert
+  weiterhin reproduzierbar mit demselben `@npmcli/arborist`-Fehler
+  (`Cannot read properties of null (reading 'edgesOut')`) wie seit dem
+  130. Lauf — kein neuer Fund, derselbe dokumentierte Blocker.
+
+Kein neuer Fund, der alle vier Kriterien erfüllt.
+
+**Ergebnis:** Kein neuer sicherer Punkt für einen autonomen Lauf
+gefunden. Keine Code-Änderung außer diesem Log-Eintrag.
+
+**Geprüft:** Baseline (`npx tsc -b`, `npm run lint`, `npx vitest run`,
+`npm run build`, `npm audit`) wie oben — unverändert zum 193. Lauf, da
+keine Code-Änderung erfolgte.
+
+**Checkbox aktualisiert:** keine (keine Code-Änderung).
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
