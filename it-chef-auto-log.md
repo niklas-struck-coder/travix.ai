@@ -32956,3 +32956,71 @@ Code-Änderung erfolgte.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+
+## 2026-11-29, ca. 01:10 UTC (191. Lauf)
+
+**Vorbereitung:** `it-chef/auto` direkt von `origin/it-chef/auto`
+übernommen (letzter Commit: 190. Lauf, `bcb82e7`, ca. 00:10 UTC). `git
+log it-chef/auto..origin/main` leer — `origin/main` (unverändert seit
+`fe1300e`, 2026-10-23) weiterhin vollständig in `it-chef/auto`
+enthalten, kein Merge nötig. `npm ci` fehlerfrei, Baseline frisch
+durchlaufen: `npx tsc -b` (0 Fehler), `npm run lint` (0 Fehler), `npx
+vitest run` (88 Testdateien, 597 Tests, alle grün), `npm audit` (0
+Schwachstellen) — identisch zum Endstand des 190. Laufs.
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+gegen die vier Sicherheitskriterien durchgesehen — alle offenen Punkte
+bleiben aus denselben, seit vielen Läufen dokumentierten Gründen
+blockiert (Base44/Auth 2.x, Gemini-Zugangsdaten 4.1-4.3, Zug/Bus/Fähre-
+Datenquelle 5.7, fehlende Item-/Provider-URL-/Kostenfelder in
+`TripDraft` für 6.2/6.6/6.7/7.12, Mehrfach-Chat-Historie-Architektur
+7.4, Produktentscheidungen Deal-Finder/Premium/Loyalty 8.2-8.9/8.12,
+Rechtstexte).
+
+Eigene Stichprobe mit bewusst anderen Schwerpunkten als die letzten
+Läufe:
+- Scroll- und Fokus-Verhalten bei Routenwechsel geprüft
+  (`src/routes.tsx`): `window.scrollTo(0, 0)` läuft bei jedem
+  `location.pathname`-Wechsel, Fokus wandert danach per
+  `focusPageHeading()` auf die neue `<h1>` — beides bereits korrekt
+  verdrahtet. Kein Fund.
+- `getPageTitle()`/404-Route (`src/routes.tsx`, `NichtGefunden.tsx`)
+  gegen `allRoutes` (`nav-config.ts`) abgeglichen: jeder unbekannte Pfad
+  bekommt sowohl den Tab-Titel "Seite nicht gefunden – Travix" als auch
+  die `*`-Route. Kein Fund.
+- Alle `toLocaleDateString`/`toLocaleTimeString`/`toLocaleString`/
+  `Intl.NumberFormat`-Aufrufe codeweit gesucht (`FlightCard.tsx`,
+  `ChatMessage.tsx`, `format.ts`, `Angebote.tsx`, `Aktivitaeten.tsx`):
+  durchgehend explizit `'de-DE'`, keine Stelle verlässt sich auf die
+  Browser-Standardsprache, die bei einer rein deutschen App zu
+  uneinheitlicher Formatierung führen könnte. Kein Fund.
+- Alle `outline-none`-Stellen außerhalb von Tests codeweit gesucht
+  (`tabs.tsx`, `dialog.tsx`, `input.tsx`, `select.tsx`, `Home.tsx`):
+  jede entweder ein nicht fokussierbares `TabsContent`-Element (Radix-
+  Standardmuster) oder mit eigenem `focus-visible:ring`/
+  `focus-visible:outline` kombiniert — keine Stelle entfernt den
+  Fokusring ersatzlos. Kein Fund.
+- `vite-plugins/duffel-proxy.ts` (`readBody`/`handleRequest`) erneut
+  gegengeprüft, diesmal gezielt auf SSRF/Open-Redirect über `req.url`:
+  Connect mountet die Middleware nur unter `/api/duffel/` und entfernt
+  den Mount-Präfix vor dem Handler, `targetUrl` ist daher immer
+  `DUFFEL_BASE_URL` plus einem reinen Pfad+Query-Teil, nie einer vollen
+  fremden URL — kein Weiterleitungsrisiko. Verarbeitet weiterhin den
+  Duffel-API-Key über den `Authorization`-Header, fällt also unverändert
+  unter den Ausschlusspunkt "kein Bezug zu Auth"/Zugangsdaten (siehe
+  176. Lauf). Kein Fund im Rahmen dieses Kanals.
+
+Kein neuer Fund, der alle vier Kriterien erfüllt.
+
+**Ergebnis:** Kein neuer sicherer Punkt für einen autonomen Lauf
+gefunden. Keine Code-Änderung außer diesem Log-Eintrag.
+
+**Geprüft:** Baseline (`npx tsc -b`, `npm run lint`, `npx vitest run`,
+`npm audit`) wie oben — unverändert zum 190. Lauf, da keine
+Code-Änderung erfolgte.
+
+**Checkbox aktualisiert:** keine (keine Code-Änderung).
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
