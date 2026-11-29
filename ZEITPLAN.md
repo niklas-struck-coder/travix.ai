@@ -4409,7 +4409,49 @@ Status-Symbole: ✅ fertig · 🟢 läuft/gestartet · 🟡 teilweise fertig ·
   (0 Typfehler, unveränderte Chunk-Size-Warnung) liefen vor dem Commit
   grün.
 - [ ] Bugfixing-Durchgang
-- [ ] Performance-Check (Ladezeiten, Bundle-Größe)
+- [ ] Performance-Check (Ladezeiten, Bundle-Größe) — vom autonomen
+  IT-Chef-Lauf am 29.11. (193. Lauf) einen ersten, eigenständig
+  gefundenen Teil umgesetzt: `npm run build` warnte seit jeher
+  ("Some chunks are larger than 500 kB") vor dem einzigen
+  JS-Hauptbundle (zuletzt 816 kB / 247 kB gzip), weil `routes.tsx`
+  alle Seiten inklusive `Kartenansicht.tsx` statisch importierte.
+  `Kartenansicht.tsx` ist dabei die einzige Seite, die `leaflet`/
+  `react-leaflet` lädt (3.9 MB bzw. 220 kB auf der Festplatte,
+  `recharts` dagegen bewusst ungenutzt — reserviert für die weiterhin
+  blockierte 7.12-Budgetseite, siehe oben, nicht angerührt), obwohl
+  die meisten Besuche die Karte nie öffnen. Erfüllt alle vier
+  Sicherheitskriterien: kein Bezug zu Auth/Zahlungen/Nutzerdaten/
+  rechtlichen Texten, keine offene Produkt-/Architekturentscheidung
+  (Standard-Code-Splitting-Pattern, exakt das von Vites eigener
+  Build-Warnung empfohlene `dynamic import()`), klar abgegrenzt (eine
+  einzelne, klar identifizierte Seite), objektiv prüfbar (Bundle-Größe
+  vorher/nachher, Tests). Fix: `Kartenansicht` in `routes.tsx` jetzt
+  per `lazy(() => import(...))` statt statischem Import geladen, nur
+  auf der `/karte`-Route in `<Suspense>` gewrappt — alle anderen 19
+  Seiten bleiben unverändert statisch importiert. Fallback
+  (`KartenansichtFallback`) zeigt sofort denselben `<h1>` wie die
+  echte Seite (`PageHeader title="Kartenansicht"`), damit
+  `focusPageHeading()` (Screenreader-Ansage bei Routenwechsel, s.o.)
+  weiterhin eine Überschrift im DOM vorfindet, plus denselben
+  `role="status"`+`TravixAvatar state="searching"`-Lademuster wie
+  `FlightResults.tsx`/`HotelResults.tsx`/`TrainResults.tsx` — keine
+  neue Lade-UI erfunden. Ergebnis: Haupt-Bundle 816 kB → 660 kB (247 kB
+  → 201 kB gzip), `Kartenansicht` jetzt ein eigener, erst beim Besuch
+  von `/karte` geladener Chunk (156 kB / 46 kB gzip). Die
+  Build-Warnung selbst bleibt (Hauptbundle liegt weiterhin über der
+  500-kB-Schwelle), daher Punkt nicht abgehakt — echte, messbare
+  Verbesserung, aber kein vollständiger Abschluss des
+  Performance-Checks; weitere Kandidaten für einen Folgelauf wären
+  z.B. `radix-ui`/`recharts` falls dort ebenfalls ungenutzte Teile
+  mitgeladen werden. Neuer Test in `routes.test.tsx`: navigiert zu
+  `/karte` und prüft, dass nach dem Laden des Chunks der tatsächliche
+  Seiteninhalt erscheint (nicht nur die gleichlautende
+  Fallback-Überschrift). `npm ci` (frischer `node_modules`-Ordner)
+  fehlerfrei, `npx tsc -b` (0 Fehler), `npm run lint` (0 Fehler), `npx
+  vitest run` (88 Testdateien, 598 Tests, alle grün — 597 + 1 neuer
+  Test), `npm run build` (0 Typfehler, oben beschriebene neue
+  Chunk-Aufteilung), `npm audit` (0 Schwachstellen) liefen vor dem
+  Commit grün.
 
 ### Launch-Woche (24.-30. Nov) → **Release 01.12.2026**
 

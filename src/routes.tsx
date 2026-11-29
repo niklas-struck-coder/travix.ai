@@ -1,8 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, lazy, Suspense } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { AppShell } from '@/components/layout/AppShell'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { PageTransition } from '@/components/layout/PageTransition'
+import { TravixAvatar } from '@/components/chat/TravixAvatar'
 import { focusPageHeading } from '@/lib/utils'
 import { loadStoredChat } from '@/lib/trip/tripStorage'
 import { Home } from '@/pages/Home'
@@ -13,7 +15,6 @@ import { MeineReisen } from '@/pages/MeineReisen'
 import { Reiseentwuerfe } from '@/pages/Reiseentwuerfe'
 import { Buchung } from '@/pages/Buchung'
 import { Urlaubsmodus } from '@/pages/Urlaubsmodus'
-import { Kartenansicht } from '@/pages/Kartenansicht'
 import { Favoriten } from '@/pages/Favoriten'
 import { Preisalarme } from '@/pages/Preisalarme'
 import { Angebote } from '@/pages/Angebote'
@@ -28,6 +29,33 @@ import { Dashboard } from '@/pages/Dashboard'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { NichtGefunden } from '@/pages/NichtGefunden'
 import { allRoutes } from '@/lib/nav-config'
+
+// Lazy-loaded, not statically imported like the other pages above: this is
+// the only page that pulls in Leaflet/React-Leaflet, which alone account for
+// a large share of the app's single production bundle (`npm run build` warns
+// about chunks over 500 kB) — splitting it into its own chunk keeps that
+// weight out of every other route's initial load, since most visits never
+// touch the map.
+const Kartenansicht = lazy(() =>
+  import('@/pages/Kartenansicht').then((module) => ({ default: module.Kartenansicht })),
+)
+
+// Shown in place of the map chunk while it loads. Mirrors `PageHeader`'s
+// exact title/description so the heading `focusPageHeading` (below) looks
+// for is present immediately rather than only once the chunk resolves, and
+// reuses the same `role="status"` + `TravixAvatar` "searching" pattern
+// already used for in-page loading states (e.g. `FlightResults.tsx`).
+function KartenansichtFallback() {
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Kartenansicht" description="Reiseziele auf der Karte" />
+      <div role="status" className="flex items-center gap-2">
+        <TravixAvatar state="searching" size="sm" />
+        <span className="text-sm text-muted-foreground">Karte wird geladen …</span>
+      </div>
+    </div>
+  )
+}
 
 const builtRoutes = new Set([
   '/',
@@ -110,7 +138,16 @@ export function AppRoutes() {
           <Route path="/entwuerfe" element={<PageTransition><Reiseentwuerfe /></PageTransition>} />
           <Route path="/buchung" element={<PageTransition><Buchung /></PageTransition>} />
           <Route path="/urlaubsmodus" element={<PageTransition><Urlaubsmodus /></PageTransition>} />
-          <Route path="/karte" element={<PageTransition><Kartenansicht /></PageTransition>} />
+          <Route
+            path="/karte"
+            element={
+              <PageTransition>
+                <Suspense fallback={<KartenansichtFallback />}>
+                  <Kartenansicht />
+                </Suspense>
+              </PageTransition>
+            }
+          />
           <Route path="/favoriten" element={<PageTransition><Favoriten /></PageTransition>} />
           <Route path="/preisalarme" element={<PageTransition><Preisalarme /></PageTransition>} />
           <Route path="/angebote" element={<PageTransition><Angebote /></PageTransition>} />

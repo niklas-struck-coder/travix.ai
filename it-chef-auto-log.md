@@ -33079,3 +33079,101 @@ Code-Änderung erfolgte.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-11-29, ca. 03:10 UTC (193. Lauf)
+
+**Vorbereitung:** `it-chef/auto` direkt von `origin/it-chef/auto`
+übernommen (letzter Commit: 192. Lauf, `23aabf0`, ca. 02:10 UTC). `git
+log it-chef/auto..origin/main` leer — `origin/main` (unverändert seit
+`fe1300e`, 2026-10-23) weiterhin vollständig in `it-chef/auto`
+enthalten, kein Merge nötig. `npm ci` fehlerfrei, Baseline frisch
+durchlaufen: `npx tsc -b` (0 Fehler), `npm run lint` (0 Fehler), `npx
+vitest run` (88 Testdateien, 597 Tests, alle grün), `npm run build`
+(0 Typfehler, Hauptbundle 816.20 kB / 247.09 kB gzip, Warnung "Some
+chunks are larger than 500 kB"), `npm audit` (0 Schwachstellen) —
+identisch zum Endstand des 192. Laufs.
+
+**Suche:** Die letzten Läufe (190.-192.) fanden trotz breiter, jeweils
+neu fokussierter Stichproben keinen neuen Punkt mehr unter den
+üblichen Kategorien (Barrierefreiheit, Testlücken, offensichtliche
+Logikfehler). Diesmal gezielt das zweite, bisher nicht abgehakte
+Sprint-6-Element angeschaut: "Performance-Check (Ladezeiten,
+Bundle-Größe)". `npm run build` warnt seit jeher vor dem einzigen
+JS-Hauptbundle über 500 kB — bisher in jedem Lauf nur als
+"unveränderte Chunk-Size-Warnung" protokolliert, nie tatsächlich
+untersucht. `package.json`-Abhängigkeiten durchgesehen: `leaflet`/
+`react-leaflet` (3.9 MB bzw. 220 kB auf der Festplatte) codeweit
+gesucht (`grep -rl "recharts|react-leaflet|from 'leaflet'" src`) —
+einziger Treffer `src/pages/Kartenansicht.tsx`. `recharts` dagegen
+codeweit 0 Treffer in `src/`; vor jeder Änderung in
+`tasks/tasks-prd-travix-platform.md`/`ZEITPLAN.md` gegengeprüft, ob es
+absichtlich ungenutzt ist — ist es: Aufgabe 7.12 (Reisebudget-Seite,
+Recharts-Kostenübersicht) ist explizit als weiterhin blockiert
+dokumentiert (fehlende `TripDraft`-Felder), `recharts` bleibt daher
+unangetastet, nur als mögliche spätere Baustelle im ZEITPLAN-Eintrag
+vermerkt.
+
+**Fund:** `Kartenansicht` ist die einzige Seite, die `leaflet`/
+`react-leaflet` in den Haupt-Bundle zieht, wird aber wie alle anderen
+19 Seiten in `routes.tsx` statisch importiert, obwohl die meisten
+Besuche die Karte nie öffnen. Erfüllt alle vier Sicherheitskriterien:
+kein Bezug zu Auth/Zahlungen/Nutzerdaten/rechtlichen Texten, keine
+offene Produkt-/Architekturentscheidung (Standard-Code-Splitting,
+exakt das von Vites eigener Build-Warnung empfohlene `dynamic
+import()`), klar abgegrenzt (eine einzelne, klar identifizierte Seite
+statt eines pauschalen "alles lazy laden"), objektiv prüfbar
+(Bundle-Größe vorher/nachher per `npm run build`, Tests).
+
+**Umgesetzt:** `src/routes.tsx` — `Kartenansicht` von einem
+statischen auf einen `lazy(() => import('@/pages/Kartenansicht'
+).then(m => ({ default: m.Kartenansicht })))`-Import umgestellt (die
+Komponente ist ein benannter, kein Default-Export, daher die
+`.then(...)`-Anpassung), nur die `/karte`-Route zusätzlich in
+`<Suspense>` gewrappt — alle anderen 19 Routen unverändert statisch.
+Eigene `KartenansichtFallback`-Komponente als Suspense-Fallback: zeigt
+sofort denselben `<h1>` wie die echte Seite (`PageHeader
+title="Kartenansicht" description="Reiseziele auf der Karte"`), damit
+`focusPageHeading()` (die bestehende Screenreader-Ansage bei
+Routenwechsel, `onExitComplete` in `routes.tsx`) weiterhin eine
+Überschrift im DOM vorfindet statt ins Leere zu laufen — ohne das wäre
+die Barrierefreiheits-Ansage für genau diese eine Route während des
+kurzen Ladefensters stillschweigend ausgefallen. Darunter derselbe
+`role="status"` + `TravixAvatar state="searching"`-Lademusterblock wie
+bereits in `FlightResults.tsx`/`HotelResults.tsx`/`TrainResults.tsx`
+etabliert ("Travix sucht …") — keine neue Lade-UI erfunden, nur Text
+auf "Karte wird geladen …" angepasst. Keine Funktionsänderung an
+`Kartenansicht.tsx` selbst.
+
+**Ergebnis:** Haupt-Bundle 816.20 kB → 660.00 kB (247.09 kB → 200.54
+kB gzip), `Kartenansicht` jetzt ein eigener, erst beim ersten Besuch
+von `/karte` nachgeladener Chunk (156.36 kB / 45.87 kB gzip JS, plus
+eigene CSS-Chunk-Aufteilung). Die Build-Warnung selbst bleibt
+bestehen, da das Hauptbundle mit 660 kB weiterhin über der 500-kB-
+Schwelle liegt — echte, messbare Verbesserung, aber kein
+vollständiger Abschluss des Performance-Checks, daher Checkbox
+bewusst nicht abgehakt (siehe ZEITPLAN-Eintrag für mögliche
+Folgekandidaten).
+
+**Getestet:** Neuer Test in `routes.test.tsx` ("lazy-loads the map
+route and still renders its real content once the chunk resolves"):
+navigiert per Klick auf den Sidebar-Link zu `/karte` und wartet
+(`waitFor`) gezielt auf einen Text, den nur die echte Seite rendert
+("Noch keine Reise geplant"), nicht nur auf die gleichlautende `<h1>`
+der Fallback-Komponente — ein erster Testlauf mit `waitFor` direkt auf
+die Überschrift schlug genau deswegen fehl (Race: Fallback-Heading
+erscheint sofort, bevor der Chunk geladen ist), korrigiert bevor der
+Commit erfolgte. Bestehende `Kartenansicht.test.tsx` (importiert die
+Komponente direkt, nicht über `routes.tsx`) unverändert grün, da vom
+`lazy()`-Wrapper nicht betroffen. `npm ci` (frischer `node_modules`-
+Ordner) fehlerfrei, `npx tsc -b` (0 Fehler), `npm run lint` (0
+Fehler), `npx vitest run` (88 Testdateien, 598 Tests, alle grün — 597
++ 1 neuer Test), `npm run build` (0 Typfehler, oben beschriebene neue
+Chunk-Aufteilung), `npm audit` (0 Schwachstellen) liefen vor dem
+Commit grün.
+
+**Checkbox aktualisiert:** "Performance-Check (Ladezeiten,
+Bundle-Größe)" in `ZEITPLAN.md` (Sprint 6) — Teilfortschritt vermerkt,
+Checkbox selbst bewusst nicht abgehakt (s.o.).
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).

@@ -80,6 +80,24 @@ describe('AppRoutes', () => {
     expect(document.title).toBe('Profil – Travix')
   })
 
+  it('lazy-loads the map route and still renders its real content once the chunk resolves', async () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getAllByRole('link', { name: 'Kartenansicht' })[0])
+
+    // The heading alone isn't proof the real page loaded — the Suspense
+    // fallback shows the same "Kartenansicht" heading while the chunk is
+    // still loading, so wait for content only the real page renders.
+    await waitFor(() => {
+      expect(screen.getByText('Noch keine Reise geplant')).toBeInTheDocument()
+    })
+    expect(screen.getByRole('heading', { name: 'Kartenansicht' })).toBeInTheDocument()
+  })
+
   it('gives the honest not-found page its own tab title instead of the generic default', () => {
     render(
       <MemoryRouter initialEntries={['/does-not-exist']}>
