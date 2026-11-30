@@ -33326,3 +33326,76 @@ keine Code-Änderung erfolgte.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-11-30, ca. 01:15 UTC (196. Lauf — kein neuer sicherer Punkt gefunden)
+
+**Vorbereitung:** `it-chef/auto` direkt von `origin/it-chef/auto`
+übernommen (letzter Commit: 195. Lauf, `54a7eb7`, 2026-11-30 ca. 00:15
+UTC). `origin/main` unverändert seit `fe1300e` (2026-10-23) weiterhin
+vollständig in `it-chef/auto` enthalten, kein Merge nötig. `npm ci`
+fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b` (0 Fehler), `npm
+run lint` (0 Fehler), `npx vitest run` (88 Testdateien, 598 Tests,
+alle grün), `npm run build` (0 Typfehler, Hauptbundle unverändert
+660.00 kB / 200.54 kB gzip plus eigener `Kartenansicht`-Chunk 156.36
+kB / 45.87 kB gzip, unveränderte Warnung "Some chunks are larger than
+500 kB"), `npm audit` (0 Schwachstellen) — identisch zum Endstand des
+195. Laufs.
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+gegen die vier Sicherheitskriterien durchgesehen — alle offenen Punkte
+bleiben aus denselben, seit vielen Läufen dokumentierten Gründen
+blockiert (Base44/Auth 2.x, Gemini-Zugangsdaten 4.1-4.3, Zug/Bus/Fähre-
+Datenquelle 5.7, fehlende Item-/Provider-URL-/Kostenfelder in
+`TripDraft` für 6.2/6.6/6.7/7.12, Mehrfach-Chat-Historie-Architektur
+7.4, Produktentscheidungen Deal-Finder/Premium/Loyalty 8.2-8.9/8.12,
+Rechtstexte).
+
+Eigene, unabhängige Bug-/Verbesserungssuche heute über einen
+Explore-Subagenten mit eigenem, breit angelegtem Suchauftrag, gezielt
+auf Dateien/Bereiche, die in den Läufen 190-195 noch nicht genannt
+wurden (vollständig gelesen, nicht nur grep):
+- `src/lib/trip/calendarUtils.ts` + Test: Monatsraster/Trip-
+  Tagesabgleich inkl. Monatsgrenzen und Schaltjahr-Logik korrekt über
+  Date-Arithmetik gelöst. Kein Fund.
+- `src/types/duffel.ts`, `src/types/trains.ts`, `src/types/profile.ts`,
+  `src/types/settings.ts`: reine Interfaces/Konstanten ohne Logik.
+  Kein Fund.
+- Komponenten `components/search/**` (FlightCard, HotelCard, TrainCard,
+  FlightResults, HotelResults, TrainResults, FlightWizard, HotelWizard,
+  NoResultsMessage, SearchErrorAlert), `components/chat/**` (ChatInput,
+  TripSummaryCard, TravixAvatar, KiChat-Container), `components/
+  layout/**` (AppShell, MobileNav, Sidebar, PageHeader, ErrorBoundary),
+  `components/ui/select.tsx`, `ui/dialog.tsx`, `ui/badge-variants.ts`,
+  `ui/button-variants.ts` vollständig gelesen: durchgängig konsistentes
+  `searchGenerationRef`-Muster gegen Race Conditions, korrektes
+  Fokus-Management (`openerRef`, `focusPageHeading`), `useReducedMotion`
+  überall berücksichtigt, `aria-label`/`aria-pressed`/`role="group"`
+  durchgängig gesetzt. Kein Fund.
+- Alle noch ungelesenen Seiten (`Preisalarme`, `Favoriten`, `Angebote`,
+  `MeineReisen`, `Aktivitaeten`, `Reiseentwuerfe`, `Urlaubsmodus`,
+  `Kartenansicht`, `Flugsuche`, `Hotelsuche`, `ReiseSuche`, `Home`,
+  `KiChat`, `Hilfe`, `Einstellungen`, `Profil`, `NichtGefunden`,
+  `PlaceholderPage`, `App.tsx`) gelesen: saubere, ehrliche
+  Demo-Placeholder-Texte gemäß `MARKENDESIGN.md`, Bestätigungsdialoge
+  vor destruktiven Aktionen, alle `<Link to=...>` gegen `nav-config.ts`/
+  `routes.tsx` gültig. Kein Fund.
+- Bestätigt: alle `src/lib/**/*.ts` haben bereits eine `.test.ts`-Datei
+  (keine Testlücke). `TrainResults`/`TrainCard` sind implementiert und
+  getestet, aber bewusst nirgends verdrahtet (fehlende Zug/Bus/Fähre-
+  Datenquelle, bereits als blockierter Punkt 5.7 dokumentiert). Erneute
+  `JSON.parse`/`localStorage`-Suche codeweit: einziger Treffer weiterhin
+  `tripStorage.ts`, bereits in früheren Läufen geprüft.
+
+Kein neuer Fund, der alle vier Kriterien erfüllt.
+
+**Ergebnis:** Kein neuer sicherer Punkt für einen autonomen Lauf
+gefunden. Keine Code-Änderung außer diesem Log-Eintrag.
+
+**Geprüft:** Baseline (`npx tsc -b`, `npm run lint`, `npx vitest run`,
+`npm run build`, `npm audit`) wie oben — unverändert zum 195. Lauf, da
+keine Code-Änderung erfolgte.
+
+**Checkbox aktualisiert:** keine (keine Code-Änderung).
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
