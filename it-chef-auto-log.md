@@ -33544,3 +33544,69 @@ keine Code-Änderung erfolgte.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-11-30, ca. 23:15 UTC (199. Lauf — A11y-Fix ChatInput-Eingabefeld)
+
+**Vorbereitung:** `it-chef/auto` von `origin/it-chef/auto` übernommen
+(letzter Commit: 198. Lauf, `6098572`). `origin/main` unverändert seit
+`fe1300e` (2026-10-23) weiterhin vollständig enthalten, kein Merge
+nötig. `npm ci` fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b`
+(0 Fehler), `npm run lint` (0 Fehler), `npx vitest run` (88
+Testdateien, 598 Tests, alle grün), `npm run build` (0 Typfehler,
+Hauptbundle unverändert 660.00 kB / 200.54 kB gzip plus
+`Kartenansicht`-Chunk), `npm audit` (0 Schwachstellen) — identisch zum
+Endstand des 198. Laufs.
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+gegen die vier Sicherheitskriterien durchgesehen — alle offenen Punkte
+bleiben aus denselben, seit vielen Läufen dokumentierten Gründen
+blockiert. Eigene, unabhängige Suche über einen Explore-Subagenten mit
+explizitem Ausschluss aller bereits in früheren Läufen behobenen
+Funde (aria-live, prefers-reduced-motion, Skip-Link, ErrorBoundary,
+Invalid-Date-Fixe, FlightWizard aria-invalid, Sidebar-NavLinks,
+MobileNav SheetDescription, Tab-Titel, Fortschrittsbalken, Timeout-
+Cleanup, Favicon, Singular/Plural, recharts, npm outdated/audit,
+Kartenansicht-Code-Split, Input/Label-Testabdeckung), gezielt auf
+Icon-only-Buttons ohne aria-label, Formulare ohne Label, Logikfehler
+in `src/lib/*.ts`, Tippfehler in UI-Texten und fehlende Fehlerbehandlung
+bei fetch/async außerhalb von `useChat`/`useConcierge`. Fund
+gegengeprüft, bevor gehandelt wurde:
+
+- `src/components/chat/ChatInput.tsx`: das zentrale Text-Eingabefeld
+  (genutzt in `KiChat.tsx` und `Urlaubsmodus.tsx`) hatte — anders als
+  die beiden direkt daneben liegenden Icon-Buttons (Mikrofon, Senden),
+  die bereits ein `aria-label` tragen — kein verknüpftes `<Label>`,
+  kein `aria-label`, kein `aria-labelledby`. Es verließ sich allein auf
+  den beim Tippen verschwindenden `placeholder`-Text, was laut WCAG
+  3.3.2 keine ausreichende Beschriftung ist. Der bestehende Test
+  (`ChatInput.test.tsx`) prüfte `getByLabelText` bisher nur für die
+  beiden Buttons, nie für das Textfeld selbst — Lücke war bisher
+  unentdeckt.
+
+Erfüllt alle vier Sicherheitskriterien: kein Auth-/Zahlungs-/
+Nutzerdaten-/Rechtstext-Bezug, keine Architektur- oder
+Produktentscheidung, klar abgegrenzt (ein Attribut, exakt dasselbe
+Muster wie bei den Nachbar-Buttons bereits etabliert), objektiv prüfbar
+(Tests gegen `getByLabelText`).
+
+**Umsetzung:** `aria-label={placeholder}` auf das `<Input>` in
+`ChatInput.tsx` ergänzt. Dadurch ergibt sich je ein kontextbezogenes,
+korrektes Label in beiden Einsatzorten ("Beschreibe deine
+Traumreise…" im Haupt-Chat, "Frag mich etwas zu deiner Reise…" im
+Urlaubsmodus) ohne weitere Änderung nötig. Zwei neue Tests in
+`ChatInput.test.tsx` (`describe('ChatInput accessible name')`) prüfen
+genau diese beiden Fälle.
+
+**Geprüft:** `npx tsc -b` (0 Fehler), `npm run lint` (0 Fehler), `npx
+vitest run` (88 Testdateien, 600 Tests, alle grün — 598 + 2 neue),
+`npm run build` (0 Typfehler, Hauptbundle unverändert 660.01 kB /
+200.54 kB gzip, unveränderte Chunk-Size-Warnung) liefen vor dem Commit
+grün.
+
+**Checkbox aktualisiert:** `tasks/tasks-prd-travix-platform.md` 4.6
+(Notiz ergänzt, Checkbox blieb `[x]`, da Grundaufgabe schon erledigt
+war); `ZEITPLAN.md` Sprint 6, "Mobile-Politur, Barrierefreiheit-Check"
+(Notiz ergänzt).
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).

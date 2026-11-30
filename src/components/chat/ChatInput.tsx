@@ -67,6 +67,7 @@ export function ChatInput({ onSend, disabled, placeholder = 'Beschreibe deine Tr
             if (event.key === 'Enter' && !event.nativeEvent.isComposing) handleSend()
           }}
           placeholder={placeholder}
+          aria-label={placeholder}
           disabled={disabled}
           className="flex-1"
         />

@@ -140,6 +140,20 @@ describe('ChatInput microphone stop', () => {
   })
 })
 
+describe('ChatInput accessible name', () => {
+  it('exposes the placeholder as an accessible label on the text field', () => {
+    render(<ChatInput onSend={vi.fn()} />)
+
+    expect(screen.getByLabelText('Beschreibe deine Traumreise…')).toBeInTheDocument()
+  })
+
+  it('exposes a custom placeholder as the accessible label too', () => {
+    render(<ChatInput onSend={vi.fn()} placeholder="Frag mich etwas zu deiner Reise…" />)
+
+    expect(screen.getByLabelText('Frag mich etwas zu deiner Reise…')).toBeInTheDocument()
+  })
+})
+
 describe('ChatInput Enter key', () => {
   it('sends the message when pressing Enter', () => {
     const onSend = vi.fn()

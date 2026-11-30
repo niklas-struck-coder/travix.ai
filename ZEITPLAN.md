@@ -4408,6 +4408,27 @@ Status-Symbole: ✅ fertig · 🟢 läuft/gestartet · 🟡 teilweise fertig ·
   (88 Testdateien, 597 Tests, alle grün, unverändert), `npm run build`
   (0 Typfehler, unveränderte Chunk-Size-Warnung) liefen vor dem Commit
   grün.
+  Vom autonomen IT-Chef-Lauf am 30.11. (199. Lauf) eine weitere
+  eigenständig gefundene Lücke geschlossen: `ChatInput.tsx`s zentrales
+  Text-Eingabefeld (genutzt in `KiChat.tsx` und `Urlaubsmodus.tsx`)
+  hatte — anders als die beiden direkt daneben liegenden Icon-Buttons
+  (Mikrofon, Senden), die bereits ein `aria-label` tragen — kein
+  verknüpftes `<Label>`, kein `aria-label`, kein `aria-labelledby` und
+  verließ sich allein auf den `placeholder`-Text als Beschriftung.
+  Laut WCAG 3.3.2 ist ein Placeholder kein Ersatz für eine Beschriftung
+  (verschwindet beim Tippen, wird von mancher Screenreader-/
+  Spracheingabe-Software nicht als Feldname vorgelesen). Fix:
+  `aria-label={placeholder}` auf das `<Input>` ergänzt — dadurch je ein
+  kontextbezogenes Label in beiden Einsatzorten ("Beschreibe deine
+  Traumreise…" im Haupt-Chat, "Frag mich etwas zu deiner Reise…" im
+  Urlaubsmodus), analog zum bereits bestehenden Muster der Icon-Buttons
+  im selben Component. Zwei neue Tests in `ChatInput.test.tsx`
+  (`describe('ChatInput accessible name')`), die genau diese beiden
+  Label-Fälle abdecken. `npm ci` fehlerfrei, `npx tsc -b` (0 Fehler),
+  `npm run lint` (0 Fehler), `npx vitest run` (88 Testdateien, 600
+  Tests, alle grün — 598 + 2 neue), `npm run build` (0 Typfehler,
+  unveränderte Chunk-Size-Warnung, Hauptbundle weiterhin 660.0 kB /
+  200.54 kB gzip) liefen vor dem Commit grün.
 - [ ] Bugfixing-Durchgang
 - [ ] Performance-Check (Ladezeiten, Bundle-Größe) — vom autonomen
   IT-Chef-Lauf am 29.11. (193. Lauf) einen ersten, eigenständig
