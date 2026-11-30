@@ -33252,3 +33252,77 @@ keine Code-Änderung erfolgte.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-11-30, ca. 00:15 UTC (195. Lauf — kein neuer sicherer Punkt gefunden)
+
+**Vorbereitung:** `it-chef/auto` direkt von `origin/it-chef/auto`
+übernommen (letzter Commit: 194. Lauf, `58e196b`, 2026-11-29 ca. 23:15
+UTC). `origin/main` unverändert seit `fe1300e` (2026-10-23) weiterhin
+vollständig in `it-chef/auto` enthalten, kein Merge nötig. `npm ci`
+fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b` (0 Fehler), `npm
+run lint` (0 Fehler), `npx vitest run` (88 Testdateien, 598 Tests,
+alle grün), `npm run build` (0 Typfehler, Hauptbundle unverändert
+660.00 kB / 200.54 kB gzip plus eigener `Kartenansicht`-Chunk 156.36
+kB / 45.87 kB gzip, unveränderte Warnung "Some chunks are larger than
+500 kB"), `npm audit` (0 Schwachstellen) — identisch zum Endstand des
+194. Laufs.
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+gegen die vier Sicherheitskriterien durchgesehen — alle offenen Punkte
+bleiben aus denselben, seit vielen Läufen dokumentierten Gründen
+blockiert (Base44/Auth 2.x, Gemini-Zugangsdaten 4.1-4.3, Zug/Bus/Fähre-
+Datenquelle 5.7, fehlende Item-/Provider-URL-/Kostenfelder in
+`TripDraft` für 6.2/6.6/6.7/7.12, Mehrfach-Chat-Historie-Architektur
+7.4, Produktentscheidungen Deal-Finder/Premium/Loyalty 8.2-8.9/8.12,
+Rechtstexte).
+
+Eigene, unabhängige Bug-/Verbesserungssuche heute über einen
+Explore-Subagenten mit eigenem, breit angelegtem Suchauftrag (eigene
+Dateidurchsicht, nicht nur grep), zusätzlich zur im Log dokumentierten
+Suche vorheriger Läufe:
+- `src/lib/trip/cartTotals.ts`, `calculateProgress.ts`,
+  `checklistRules.ts`, `tripStorage.ts` (inkl. `loadStoredChat`/
+  `updateStoredTrip`/`isTripComplete`/`hasTripData`) Zeile für Zeile
+  gelesen: alle Edge-Cases (leere Arrays, fehlende Felder, Legacy-
+  Daten) bereits saubere behandelt. Kein Fund.
+- `src/lib/format.ts`, `src/lib/utils.ts`, `src/lib/ai/speech.ts`,
+  `src/lib/ai/mockAdvisor.ts`, `src/lib/ai/mockConcierge.ts`,
+  `src/lib/duffel/client.ts`, `src/lib/nav-config.ts`,
+  `src/lib/design-tokens.ts`, `src/types/stays.ts` gelesen: keine
+  Logikfehler, `formatDuration()`-Regex-Edge-Cases (reine Sekunden,
+  "PT1H") weiterhin korrekt (bereits in früheren Läufen gefixt). Kein
+  Fund.
+- `src/hooks/useChat.ts` und `useConcierge.ts` komplett gelesen:
+  Generation-Counter gegen stale Promises, `editingField`/
+  `awaitingFlightOrigin`-Reset, `avatarState`-Übergänge — alles
+  konsistent zu den in Läufen 192-194 dokumentierten Fixes. Kein Fund.
+- `src/routes.tsx`, `Buchung.tsx`, `Kalender.tsx`, `Warenkorb.tsx`,
+  `Dashboard.tsx`, `EditMode.tsx`, `ChecklistPanel.tsx`,
+  `ChatMessage.tsx`, `QuickReplies.tsx`, `PageTransition.tsx`
+  vollständig gelesen: keine Bugs, alle `<Link to=...>` gegen
+  vorhandene Routen in `nav-config.ts`/`routes.tsx` abgeglichen — alle
+  gültig. Kein Fund.
+- `key={index}`-Fälle (`FlightCard.tsx`, `SearchErrorAlert.tsx`)
+  gezielt nachgeprüft: beide auf Listen ohne verfügbare stabile ID
+  (Flugsegmente, Fehlermeldungen einer einzelnen Suche) — kein echter
+  Bug, bereits im 190. Lauf so bewertet.
+- Alle Quelldateien unter `src/lib/**/*.ts` haben bereits eine
+  zugehörige `.test.ts`-Datei — keine Testlücke mehr vorhanden.
+- Verbliebene strukturelle Duplikation (`searchStays()`-Aufruf in
+  `startEdit()` vs. `sendMessage()` in `useChat.ts`) bleibt reine
+  Stil-Duplikation ohne Funktionsunterschied — fällt unter die "keine
+  Abstraktion ohne Bedarf"-Ausschlussregel, kein Kandidat.
+
+Kein neuer Fund, der alle vier Kriterien erfüllt.
+
+**Ergebnis:** Kein neuer sicherer Punkt für einen autonomen Lauf
+gefunden. Keine Code-Änderung außer diesem Log-Eintrag.
+
+**Geprüft:** Baseline (`npx tsc -b`, `npm run lint`, `npx vitest run`,
+`npm run build`, `npm audit`) wie oben — unverändert zum 194. Lauf, da
+keine Code-Änderung erfolgte.
+
+**Checkbox aktualisiert:** keine (keine Code-Änderung).
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
