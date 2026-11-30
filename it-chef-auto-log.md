@@ -33399,3 +33399,72 @@ keine Code-Änderung erfolgte.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-11-30, ca. 02:10 UTC (197. Lauf — kein neuer sicherer Punkt gefunden)
+
+**Vorbereitung:** `it-chef/auto` direkt von `origin/it-chef/auto`
+übernommen (letzter Commit: 196. Lauf, `685fa76`, 2026-11-30 ca. 01:15
+UTC). `origin/main` unverändert seit `fe1300e` (2026-10-23) weiterhin
+vollständig in `it-chef/auto` enthalten, kein Merge nötig. `npm ci`
+fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b` (0 Fehler), `npm
+run lint` (0 Fehler), `npx vitest run` (88 Testdateien, 598 Tests,
+alle grün), `npm run build` (0 Typfehler, Hauptbundle unverändert
+660.00 kB / 200.54 kB gzip plus eigener `Kartenansicht`-Chunk 156.36
+kB / 45.87 kB gzip, unveränderte Warnung "Some chunks are larger than
+500 kB"), `npm audit` (0 Schwachstellen) — identisch zum Endstand des
+196. Laufs.
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+gegen die vier Sicherheitskriterien durchgesehen (`grep` auf offene
+`- [ ]`-Punkte) — alle offenen Punkte bleiben aus denselben, seit
+vielen Läufen dokumentierten Gründen blockiert (Base44/Auth 2.x,
+Gemini-Zugangsdaten 4.1-4.3, Zug/Bus/Fähre-Datenquelle 5.7, fehlende
+Item-/Provider-URL-/Kostenfelder in `TripDraft` für 6.2/6.6/6.7/7.12,
+Mehrfach-Chat-Historie-Architektur 7.4, Produktentscheidungen
+Deal-Finder/Premium/Loyalty 8.2-8.9/8.12, Rechtstexte).
+
+Eigene, unabhängige Bug-/Verbesserungssuche heute über einen
+Explore-Subagenten mit eigenem, breit angelegtem Suchauftrag (gezielt
+auf Angriffswinkel, die die bisherigen Läufe laut Log-Zusammenfassung
+noch nicht abgedeckt hatten: `npm outdated`, tote Exporte/Duplikate,
+Bundle-/Code-Split-Chancen, Config-Dateien, noch nicht namentlich
+genannte Quelldateien, Copy-Texte). Ergebnis gegengeprüft, bevor
+gehandelt wurde:
+- Einziger konkreter Fund des Subagenten: ungenutzte `recharts`-
+  Abhängigkeit in `package.json` entfernen. Beim Nachprüfen bestätigt:
+  dieser exakte Vorschlag ist bereits seit Lauf ~20 (erstmals in
+  `reports/it-chef.md`, 2026-10-23) wiederholt aufgetaucht und jedes
+  Mal bewusst verworfen worden — `recharts` ist laut PRD
+  (`tasks/prd-travix-platform.md` FR-909, "Recharts for budget
+  charts") absichtlich für die blockierte Seite 7.12 (Reisebudget)
+  reserviert, nicht totes Gewicht. Der Subagent kannte diesen
+  Hintergrund nicht (bewusst nicht das ganze Log gelesen), daher hier
+  korrigiert statt übernommen. Kein neuer Fund.
+- `npm outdated` geprüft: alle verfügbaren Updates sind Major-Versionen
+  (eslint 9→10, vite 6→8, typescript 5→7, vitest 4→5, framer-motion
+  13→14) — keine sicheren Patch-/Minor-Bumps ohne Breaking-Change-
+  Risiko verfügbar.
+- Bisher nicht namentlich in Logs genannte Dateien vollständig
+  gelesen: `src/types/{chat,duffel,profile,settings,trains}.ts`,
+  `src/components/ui/{card,sheet,progress,tabs,tabs-variants}.tsx` —
+  reine Interfaces/Variant-Definitionen ohne Logik, kein Fund.
+- `vite.config.ts`, `tsconfig*.json`, `eslint.config.js`,
+  `vite-plugins/duffel-proxy.ts`, `main.tsx` gelesen — konsistent,
+  nichts fehlkonfiguriert.
+- Codeweite Suche nach TODO/FIXME/XXX/`console.log` — einziger Treffer
+  ist ein Test-Fixture-String (`format.test.ts`, Währungscode
+  `'XXXX'`), kein echter Marker.
+
+Kein neuer Fund, der alle vier Kriterien erfüllt.
+
+**Ergebnis:** Kein neuer sicherer Punkt für einen autonomen Lauf
+gefunden. Keine Code-Änderung außer diesem Log-Eintrag.
+
+**Geprüft:** Baseline (`npx tsc -b`, `npm run lint`, `npx vitest run`,
+`npm run build`, `npm audit`) wie oben — unverändert zum 196. Lauf, da
+keine Code-Änderung erfolgte.
+
+**Checkbox aktualisiert:** keine (keine Code-Änderung).
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
