@@ -33827,3 +33827,72 @@ wurde aktualisiert.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-12-01, ca. 23:13 UTC (204. Lauf — kein neuer sicherer Punkt gefunden)
+
+**Vorbereitung:** `it-chef/auto` von `origin/it-chef/auto` übernommen
+(letzter Commit: 203. Lauf, `e7a13cc`, npm-audit-Fix für
+react-router/cross-spawn). `origin/main` unverändert seit `fe1300e`
+(2026-10-23) weiterhin vollständig enthalten, kein Merge nötig. `npm ci`
+fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b` (0 Fehler),
+`npm run lint` (0 Fehler), `npx vitest run` (88 Testdateien, 600 Tests,
+alle grün), `npm run build` (0 Typfehler, Hauptbundle 661.43 kB /
+200.97 kB gzip, unverändert seit 203. Lauf), `npm audit` (0
+Schwachstellen — die drei im 203. Lauf gefundenen und gefixten
+react-router/cross-spawn-Lücken bleiben geschlossen).
+
+**Suche:** Eigenständig quer durch den Code nach neuen, bisher
+unentdeckten Mustern gesucht (ergänzend zu den in den letzten ~20 Läufen
+bereits abgedeckten Kategorien): `addEventListener`/`removeEventListener`-
+und `setInterval`/`clearInterval`-Paare in jeder Datei unter `src`
+gegengezählt (einziger Treffer: `src/lib/utils.ts`, `focusPageHeading()`
+— unproblematisch, da `{ once: true }` den Listener selbst entfernt,
+kein Leak). Formulare auf `<button>` ohne `type` geprüft
+(`FlightWizard.tsx`/`HotelWizard.tsx` — jeweils nur ein korrekt
+gesetzter `type="submit"`-Button, kein stray-Button). Statische `id`-
+Attribute auf Mehrfachvorkommen/Kollisionsrisiko bei Listen-Rendering
+geprüft (`EditMode.tsx`s `id="activity-name"`/`id="activity-price"` nur
+einmal pro Seite gemountet, keine Kollision; `FlightWizard.tsx`/
+`HotelWizard.tsx` teilen sich `id="destination"`, werden aber nie
+gleichzeitig auf derselben Seite gerendert). `src/routes.tsx` gegen
+`src/lib/nav-config.ts` abgeglichen — alle Pfade stimmen überein, keine
+toten Links. Erneut auf den wiederholt aufgetretenen "Lissabon-Zeit-
+Drift" geprüft (`MeineReisen.tsx`/`Kalender.tsx`: Reise 20.–27. Dezember
+2026, heutiges Datum 2026-12-01 liegt weiterhin klar davor, Status
+`'upcoming'` korrekt).
+
+**Ein offener, aber bewusst nicht umgesetzter Kandidat:**
+`reports/support-chef.md` (2026-10-23, Vorschlag 3) schlägt vor,
+Lösch-Warnungen je nach Reversibilität der Aktion abzustufen (betrifft
+`Favoriten.tsx`, `Warenkorb.tsx`, `Preisalarme.tsx`, `Aktivitaeten.tsx`,
+`EditMode.tsx` — alle fünf nutzen weiterhin `variant="destructive"` plus
+"Das lässt sich nicht rückgängig machen"). Das Bestätigungsdialog-Muster
+selbst wurde im September bewusst identisch auf allen fünf Seiten
+etabliert (siehe Läufe vom 14.09.); es jetzt nach Reversibilität
+unterschiedlich abzustufen wäre keine reine Bugfix-Wiederholung mehr,
+sondern eine neue, seitenübergreifende Design-/Copy-Entscheidung, zu der
+`MARKENDESIGN.md` keine Vorgabe enthält (das dort dokumentierte Prinzip
+betrifft nur die Icon-Ehrlichkeit bei endgültigen Löschungen, nicht die
+Abstufung der Warnintensität bei reversiblen). Erfüllt damit nicht
+Kriterium 3 (klar genug beschrieben ohne eigene Interpretation) — bleibt
+bewusst offen, bis Marketing-Chef dazu eine Vorgabe in `MARKENDESIGN.md`
+ergänzt oder Ni selbst entscheidet.
+
+**Zusätzlich geprüft (ohne Umsetzung):** `npm outdated` zeigt mehrere
+Pakete innerhalb der in `package.json` bereits erlaubten Semver-Ranges
+(u. a. `tailwindcss`, `@testing-library/react`, `react`/`react-dom`
+Patch-Versionen). `npm update` (nur `package-lock.json`, `package.json`
+unverändert) in dieser Lauf-Umgebung ausprobiert — schlägt mit demselben,
+bereits mehrfach dokumentierten internen `npm`/Arborist-Fehler fehl
+(`TypeError: Cannot read properties of null (reading 'edgesOut')`,
+zuletzt u. a. im 130. Lauf beschrieben). Repo-Zustand danach per `git
+status` (clean) und erneutem `npm ci` + vollem Testlauf (600/600 grün)
+bestätigt unverändert — kein Nebenschaden durch den Versuch.
+
+**Ergebnis:** Kein Punkt erfüllt heute alle vier Sicherheitskriterien
+bei gleichzeitig echtem, neuem, eigenständig umsetzbarem Fund. Keine
+Code-Änderung in diesem Lauf; dieser Log-Eintrag selbst wird committet
+und gepusht, damit der Lauf dokumentiert ist.
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
