@@ -33678,3 +33678,57 @@ jetzt erste Notiz ergänzt).
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-12-01, ca. 01:15 UTC (201. Lauf — kein neuer sicherer Punkt gefunden)
+
+**Vorbereitung:** `it-chef/auto` von `origin/it-chef/auto` übernommen
+(letzter Commit: 200. Lauf, `43aac66`). `origin/main` unverändert seit
+`fe1300e` (2026-10-23) weiterhin vollständig enthalten, kein Merge
+nötig. `npm ci` fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b`
+(0 Fehler), `npm run lint` (0 Fehler), `npx vitest run` (88
+Testdateien, 600 Tests, alle grün), `npm run build` (0 Typfehler,
+Hauptbundle unverändert 660.10 kB / 200.57 kB gzip), `npm audit`
+(0 Schwachstellen).
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+gegen die vier Sicherheitskriterien durchgesehen — alle offenen Punkte
+bleiben aus denselben, seit vielen Läufen dokumentierten Gründen
+blockiert (Base44/Auth/Zahlungs-Entscheidungen, Rechtstexte, weiterhin
+fehlende Datenquellen für Zug/Bus/Fähre und Deal Finder, Budgetseite
+weiterhin an Recharts-Reservierung gebunden). Für eine eigenständige,
+unabhängige Suche einen Explore-Subagenten mit vollständiger Liste
+aller in den letzten 200 Läufen bereits behobenen Muster beauftragt
+(aria-live, prefers-reduced-motion, Skip-Link, ErrorBoundary,
+Invalid-Date-Fixe, FlightWizard aria-invalid, Sidebar-NavLinks,
+MobileNav SheetDescription, Tab-Titel, Fortschrittsbalken,
+Timeout-Cleanup, Favicon, Singular/Plural, Kartenansicht-Code-Split,
+Input/Label-Testabdeckung, ChatInput aria-label, HotelCard-Locale-Fix),
+mit Auftrag, gezielt nach Icon-only-Buttons ohne aria-label,
+Formular-Feldern ohne Label, Logikfehlern in `src/lib/*.ts`,
+deutschen Tippfehlern, fehlender Fehlerbehandlung bei fetch/async
+außerhalb von `useChat`/`useConcierge`, kaputten internen Links und
+Farbkontrastproblemen zu suchen. Ergebnis: **0 überzeugende
+Kandidaten** — alle genannten Kategorien wurden durchsucht (u. a.
+`format.ts`, `calendarUtils.ts`, `cartTotals.ts`, `calculateProgress.ts`,
+`checklistRules.ts`, `tripStorage.ts`, `duffel/client.ts`,
+`mockAdvisor.ts`, `mockConcierge.ts`, sämtliche Seiten unter
+`src/pages/`), ohne neuen Fund. Einziger Nebenbefund:
+`TrainCard.tsx`/`TrainResults.tsx` werden aktuell von keiner Seite
+importiert (toter Code, vorbereitet für die weiterhin fehlende
+Zug-Datenquelle laut `mockAdvisor.ts`) — bewusst nicht angefasst, da
+Entfernen oder Anbinden eine Architektur-/Produktentscheidung wäre,
+keine klare Bugfix-Aufgabe.
+
+Ergänzend selbst kurz gegengeprüft (ohne Fund): keine
+`target="_blank"`-Links ohne `rel="noopener noreferrer"` im Projekt
+(tatsächlich kein `target="_blank"` vorhanden), einziges `<img>`
+(`HotelCard.tsx`) hat bereits korrektes `alt`.
+
+**Ergebnis:** Kein Punkt erfüllt heute alle vier Sicherheitskriterien
+bei gleichzeitig echtem, neuem Fund — der Code ist nach 200
+vorherigen Läufen bereits außergewöhnlich gründlich durchgearbeitet.
+Keine Code-Änderung in diesem Lauf; dieser Log-Eintrag selbst wird
+committet und gepusht, damit der Lauf dokumentiert ist.
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
