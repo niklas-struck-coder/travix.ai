@@ -33732,3 +33732,51 @@ committet und gepusht, damit der Lauf dokumentiert ist.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-12-01, ca. 02:10 UTC (202. Lauf — kein neuer sicherer Punkt gefunden)
+
+**Vorbereitung:** `it-chef/auto` von `origin/it-chef/auto` übernommen
+(letzter Commit: 201. Lauf, `0eaeebe`). `origin/main` unverändert seit
+`fe1300e` (2026-10-23) weiterhin vollständig enthalten, kein Merge
+nötig. `npm ci` fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b`
+(0 Fehler), `npm run lint` (0 Fehler), `npx vitest run` (88
+Testdateien, 600 Tests, alle grün), `npm run build` (0 Typfehler,
+Hauptbundle unverändert 660.10 kB / 200.57 kB gzip), `npm audit`
+(0 Schwachstellen).
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+gegen die vier Sicherheitskriterien durchgesehen — alle offenen Punkte
+bleiben aus denselben, seit vielen Läufen dokumentierten Gründen
+blockiert (Base44/Auth/Zahlungs-Entscheidungen, Rechtstexte, weiterhin
+fehlende Datenquellen für Zug/Bus/Fähre und Deal Finder, Budgetseite
+weiterhin an Recharts-Reservierung gebunden). Zusätzlich eigenständig
+im Code gesucht, ohne neuen Fund: `TODO`/`FIXME`/`XXX`-Marker (keine),
+`console.log`/`console.debug` außerhalb von Tests (keine), `<img>`
+ohne `alt` (keine, einziges Bild in `HotelCard.tsx` bereits korrekt),
+leere `catch`-Blöcke (keine), `toFixed(`-Aufrufe außerhalb von
+`format.ts` (keine), `toLocaleString`/`toLocaleDateString`/
+`toLocaleTimeString`-Aufrufe auf Daten/Zahlen, die für Nutzer sichtbar
+sind (alle bereits konsequent `de-DE`), Icon-only-Buttons in
+`ChecklistPanel.tsx`/`MobileNav.tsx`/`Sidebar.tsx` (alle bereits mit
+`aria-label`/sichtbarem Text versehen), Formularfelder in `Profil.tsx`
+(alle bereits korrekt mit `<Label htmlFor>` oder `role="group"`
+verknüpft), fehlende Testdateien zu vorhandenen Komponenten/
+Lib-Modulen (jede `.tsx`-Komponente außer dem nicht sinnvoll testbaren
+Einstiegspunkt `main.tsx` sowie jede `.ts`-Datei unter `src/lib`/
+`src/hooks` hat eine `*.test.*`-Datei). `npm run build` erneut
+geprüft, ob über die bereits bekannte, blockierte Kartenansicht-/
+Recharts-Situation hinaus eine weitere sinnvolle Code-Split-Chance
+besteht — Hauptbundle setzt sich im Wesentlichen aus `framer-motion`
+und `lucide-react` zusammen, beide projektweit über viele Komponenten
+verteilt genutzt; ein Aufteilen wäre keine klar abgegrenzte,
+risikofreie Einzelmaßnahme mehr, sondern eine strukturelle
+Bundling-Entscheidung.
+
+**Ergebnis:** Kein Punkt erfüllt heute alle vier Sicherheitskriterien
+bei gleichzeitig echtem, neuem Fund — der Code bleibt nach 201
+vorherigen Läufen außergewöhnlich gründlich durchgearbeitet. Keine
+Code-Änderung in diesem Lauf; dieser Log-Eintrag selbst wird committet
+und gepusht, damit der Lauf dokumentiert ist.
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
