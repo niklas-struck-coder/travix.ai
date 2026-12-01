@@ -4429,6 +4429,34 @@ Status-Symbole: ✅ fertig · 🟢 läuft/gestartet · 🟡 teilweise fertig ·
   Tests, alle grün — 598 + 2 neue), `npm run build` (0 Typfehler,
   unveränderte Chunk-Size-Warnung, Hauptbundle weiterhin 660.0 kB /
   200.54 kB gzip) liefen vor dem Commit grün.
+  Vom autonomen IT-Chef-Lauf am 01.12. (203. Lauf) einen neu
+  aufgetauchten `npm audit`-Fund non-breaking behoben: anders als in
+  den letzten ~20 Std. (202. Lauf) protokolliert zeigte `npm audit`
+  diesmal 3 Schwachstellen (1 kritisch, 1 hoch, 1 mittel) — neu
+  veröffentlichte Advisories, kein Code-Fund vorheriger Läufe:
+  `react-router`/`react-router-dom` 7.18.2 (u. a. unauthentifizierter
+  DoS via Route-Manifest-Expansion, Prototype Pollution im
+  `turbo-stream`-Deserializer, XSS über `escapeHtml` bei
+  Meta-Refresh-Attributen, Open-Redirect-Bypass, ReDoS in
+  `matchPath`/`matchRoutes`, CSRF-Bypass bei der Origin-Prüfung) sowie
+  transitiv `cross-spawn` 7.0.0–7.0.6 (kritisch: Command-Injection
+  unter Windows beim Spawnen von Batch-Dateien). `npm audit fix
+  --dry-run` zeigte vorab, dass die Fixes (`react-router`/
+  `react-router-dom` 7.18.2 → 7.18.7, `cross-spawn` 7.0.6 → 7.1.2)
+  innerhalb der in `package.json` schon erlaubten Semver-Range
+  (`^7.18.2`) liegen. Erfüllt alle vier Sicherheitskriterien: kein
+  Auth-/Zahlungs-/Nutzerdaten-/Rechtstext-Bezug (reines
+  Dependency-Patching der Routing-Bibliothek und einer transitiven
+  Build-Abhängigkeit), keine Architekturentscheidung (non-breaking,
+  `package.json` unverändert, nur `package-lock.json`), klar
+  abgegrenzt (konkrete CVE-Liste von `npm audit`, keine Interpretation
+  nötig), objektiv prüfbar (`npm audit` vorher/nachher). `npm audit
+  fix` ausgeführt → `found 0 vulnerabilities`. `npm ci` (frischer
+  `node_modules`-Ordner) fehlerfrei, `npx tsc -b` (0 Fehler), `npm run
+  lint` (0 Fehler), `npx vitest run` (88 Testdateien, 600 Tests, alle
+  grün, unverändert), `npm run build` (0 Typfehler, Hauptbundle minimal
+  660,10 kB → 661,43 kB durch die Patch-Versionen, unveränderte
+  Chunk-Size-Warnung) liefen vor dem Commit grün.
 - [ ] Bugfixing-Durchgang — vom autonomen IT-Chef-Lauf am 01.12. (200.
   Lauf) eine eigenständig gefundene Lücke geschlossen: `HotelCard.tsx`
   formatierte die Sterne-Bewertung mit `rating.toFixed(1)` und zeigte

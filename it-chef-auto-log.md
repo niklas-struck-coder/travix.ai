@@ -33780,3 +33780,50 @@ und gepusht, damit der Lauf dokumentiert ist.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-12-01, ca. 22:11 UTC (203. Lauf)
+
+**Vorbereitung:** `it-chef/auto` von `origin/it-chef/auto` übernommen
+(letzter Commit: 202. Lauf, `0d64784`). `origin/main` unverändert seit
+`fe1300e` (2026-10-23) weiterhin vollständig enthalten, kein Merge
+nötig. `npm ci` fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b`
+(0 Fehler), `npm run lint` (0 Fehler), `npx vitest run` (88
+Testdateien, 600 Tests, alle grün), `npm run build` (0 Typfehler,
+Hauptbundle 660.10 kB / 200.57 kB gzip) — anders als in den letzten
+Läufen protokolliert zeigte **`npm audit` dieses Mal 3 Schwachstellen**
+(1 kritisch, 1 hoch, 1 mittel), die in keinem vorherigen Lauf gemeldet
+wurden: `react-router`/`react-router-dom` 7.18.2 (u. a. unauthentifizierter
+DoS via Route-Manifest-Expansion, Prototype Pollution im
+`turbo-stream`-Deserializer, XSS über `escapeHtml` bei
+Meta-Refresh-Attributen, Open-Redirect-Bypass, ReDoS in `matchPath`/
+`matchRoutes`, CSRF-Bypass bei der Origin-Prüfung) und transitiv
+`cross-spawn` 7.0.0–7.0.6 (kritisch: Command-Injection unter Windows
+beim Spawnen von Batch-Dateien). Da npm-Advisories laufend neu
+veröffentlicht werden, ist das kein Code-Fund der vorherigen Läufe,
+sondern neu seit dem letzten Lauf (ca. 20 Std. zuvor).
+
+**Ausgewählter Punkt:** `npm audit fix` anwenden, um die drei
+Schwachstellen zu schließen.
+
+**Warum sicher genug:** Kein Bezug zu Auth, Zahlungen, Nutzerdaten oder
+rechtlichen Texten — reines Dependency-Patching der Routing-Bibliothek
+und einer transitiven Build-Abhängigkeit. Keine offene Produkt-/
+Architekturentscheidung: `npm audit fix --dry-run` zeigte vorab, dass
+die Fixes (`react-router`/`react-router-dom` 7.18.2 → 7.18.7,
+`cross-spawn` 7.0.6 → 7.1.2) innerhalb der in `package.json` schon
+erlaubten Semver-Range (`^7.18.2`) liegen — `package.json` selbst
+bleibt unverändert, nur `package-lock.json`. Klar beschrieben (konkrete
+CVE-Liste von `npm audit`, keine Interpretation nötig). Objektiv
+prüfbar: `npm audit` danach grün, Typecheck/Lint/Tests/Build weiterhin
+grün.
+
+**Umsetzung:** `npm audit fix` ausgeführt → `found 0 vulnerabilities`.
+Danach erneut `npx tsc -b` (0 Fehler), `npm run lint` (0 Fehler),
+`npx vitest run` (weiterhin 88 Testdateien, 600 Tests, alle grün),
+`npm run build` (0 Typfehler, Hauptbundle 661.43 kB / 200.97 kB gzip —
+minimale Zunahme durch die Patch-Versionen, keine neue Abhängigkeit).
+`git diff package.json` zeigt keine Änderung, nur `package-lock.json`
+wurde aktualisiert.
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
