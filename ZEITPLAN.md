@@ -4429,7 +4429,33 @@ Status-Symbole: ✅ fertig · 🟢 läuft/gestartet · 🟡 teilweise fertig ·
   Tests, alle grün — 598 + 2 neue), `npm run build` (0 Typfehler,
   unveränderte Chunk-Size-Warnung, Hauptbundle weiterhin 660.0 kB /
   200.54 kB gzip) liefen vor dem Commit grün.
-- [ ] Bugfixing-Durchgang
+- [ ] Bugfixing-Durchgang — vom autonomen IT-Chef-Lauf am 01.12. (200.
+  Lauf) eine eigenständig gefundene Lücke geschlossen: `HotelCard.tsx`
+  formatierte die Sterne-Bewertung mit `rating.toFixed(1)` und zeigte
+  damit den Punkt als Dezimaltrennzeichen ("4.6") statt des im
+  restlichen Projekt durchgängig genutzten deutschen Kommas —
+  `formatEuro`/`formatOfferPrice`/`formatTime` in `src/lib/format.ts`
+  gehen alle über `'de-DE'`-Locale (`toLocaleString`/
+  `Intl.NumberFormat`), nur diese eine Stelle war davon ausgenommen, in
+  einer deutschsprachigen App ein sofort auffälliger, "fremdsprachig"
+  wirkender Bruch. Fix: neue Hilfsfunktion `formatRating()` in
+  `format.ts` ergänzt (analog zu den bestehenden Formattern,
+  `toLocaleString('de-DE', { minimumFractionDigits: 1,
+  maximumFractionDigits: 1 })`) und in `HotelCard.tsx` statt
+  `toFixed(1)` eingesetzt. Bestehender Test in `HotelCard.test.tsx`
+  erwartete bisher explizit den (falschen) Punkt-Wert "4.6" — auf "4,6"
+  korrigiert, plus eine zusätzliche Negativ-Prüfung, dass der
+  Punkt-Wert nicht mehr vorkommt. Erfüllt alle vier
+  Sicherheitskriterien: kein Auth-/Zahlungs-/Nutzerdaten-/Rechtstext-
+  Bezug, keine Architektur- oder Produktentscheidung (reine Anwendung
+  des bereits etablierten `'de-DE'`-Formatierungsmusters), klar
+  abgegrenzt (eine Zeile plus ein neuer, bereits existierender
+  Formatter-Baustein), objektiv prüfbar (Test erwartet jetzt exakt
+  "4,6" statt "4.6"). `npm ci` fehlerfrei, `npx tsc -b` (0 Fehler),
+  `npm run lint` (0 Fehler), `npx vitest run` (88 Testdateien, 600
+  Tests, alle grün), `npm run build` (0 Typfehler, unveränderte
+  Chunk-Size-Warnung, Hauptbundle weiterhin 660.1 kB / 200.57 kB gzip),
+  `npm audit` (0 Schwachstellen) liefen vor dem Commit grün.
 - [ ] Performance-Check (Ladezeiten, Bundle-Größe) — vom autonomen
   IT-Chef-Lauf am 29.11. (193. Lauf) einen ersten, eigenständig
   gefundenen Teil umgesetzt: `npm run build` warnte seit jeher

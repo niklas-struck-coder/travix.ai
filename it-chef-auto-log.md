@@ -33610,3 +33610,71 @@ war); `ZEITPLAN.md` Sprint 6, "Mobile-Politur, Barrierefreiheit-Check"
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-12-01, ca. 00:10 UTC (200. Lauf — Locale-Fix Hotel-Bewertung)
+
+**Vorbereitung:** `it-chef/auto` von `origin/it-chef/auto` übernommen
+(letzter Commit: 199. Lauf, `ad82efa`). `origin/main` unverändert seit
+`fe1300e` (2026-10-23) weiterhin vollständig enthalten, kein Merge
+nötig. `npm ci` fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b`
+(0 Fehler), `npm run lint` (0 Fehler), `npx vitest run` (88
+Testdateien, 600 Tests, alle grün), `npm run build` (0 Typfehler,
+Hauptbundle unverändert 660.10 kB / 200.57 kB gzip), `npm audit`
+(0 Schwachstellen).
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+gegen die vier Sicherheitskriterien durchgesehen — alle offenen Punkte
+bleiben aus denselben, seit vielen Läufen dokumentierten Gründen
+blockiert (Backend-/Auth-/Zahlungs-Entscheidungen, Rechtstexte,
+weiterhin fehlende Datenquellen für Zug/Bus/Fähre und Deal Finder).
+Eigene, unabhängige Suche über einen Explore-Subagenten mit explizitem
+Ausschluss aller bereits in früheren Läufen behobenen Funde (aria-live,
+prefers-reduced-motion, Skip-Link, ErrorBoundary, Invalid-Date-Fixe,
+FlightWizard aria-invalid, Sidebar-NavLinks, MobileNav
+SheetDescription, Tab-Titel, Fortschrittsbalken, Timeout-Cleanup,
+Favicon, Singular/Plural, Kartenansicht-Code-Split, Input/Label-
+Testabdeckung, ChatInput aria-label), gezielt auf Icon-only-Buttons,
+Formular-Label, Logikfehler in `src/lib/*.ts`, Tippfehler in
+UI-Texten und fehlende Fehlerbehandlung bei fetch/async außerhalb von
+`useChat`/`useConcierge`. Fund gegengeprüft, bevor gehandelt wurde:
+
+- `src/components/search/HotelCard.tsx`: die Sterne-Bewertung wurde
+  mit rohem `offer.rating.toFixed(1)` formatiert und zeigte damit den
+  Punkt als Dezimaltrennzeichen ("4.6") — anders als jede andere
+  Zahl/Preis/Zeit im Projekt (`formatEuro`, `formatOfferPrice`,
+  `formatTime` in `src/lib/format.ts`, alle über `'de-DE'`-Locale). In
+  einer durchgängig deutschsprachigen App ein sofort auffälliger,
+  "fremdsprachig" wirkender Bruch direkt neben dem Preis auf derselben
+  Karte. Der bestehende Test erwartete den falschen Punkt-Wert explizit
+  ("4.6") und hatte den Fehler damit sogar festgeschrieben.
+
+Erfüllt alle vier Sicherheitskriterien: kein Auth-/Zahlungs-/
+Nutzerdaten-/Rechtstext-Bezug, keine Architektur- oder Produkt-
+entscheidung (reine Anwendung des bereits etablierten `'de-DE'`-
+Formatierungsmusters, kein neuer Spielraum), klar abgegrenzt (eine
+Zeile in einer Komponente plus ein neuer, zu den bestehenden
+Formattern passender Baustein), objektiv prüfbar (Test erwartet nach
+dem Fix exakt "4,6" statt "4.6").
+
+**Umsetzung:** Neue Hilfsfunktion `formatRating()` in
+`src/lib/format.ts` ergänzt (`toLocaleString('de-DE', {
+minimumFractionDigits: 1, maximumFractionDigits: 1 })`, analog zu den
+bestehenden Formattern) und in `HotelCard.tsx` statt `toFixed(1)`
+eingesetzt. In `HotelCard.test.tsx` den bisher falschen Erwartungswert
+"4.6" auf "4,6" korrigiert, die "kein Rating"-Regex entsprechend auf
+das Komma-Muster angepasst, und eine zusätzliche Negativ-Prüfung
+ergänzt, dass der alte Punkt-Wert nicht mehr vorkommt.
+
+**Geprüft:** `npx tsc -b` (0 Fehler), `npm run lint` (0 Fehler), `npx
+vitest run` (88 Testdateien, 600 Tests, alle grün — zwei davon jetzt
+mit korrigierter Erwartung), `npm run build` (0 Typfehler, unveränderte
+Chunk-Size-Warnung, Hauptbundle weiterhin 660.10 kB / 200.57 kB gzip),
+`npm audit` (0 Schwachstellen) liefen vor dem Commit grün.
+
+**Checkbox aktualisiert:** `tasks/tasks-prd-travix-platform.md` 5.1
+(Notiz ergänzt, Checkbox blieb `[x]`, da Grundaufgabe schon erledigt
+war); `ZEITPLAN.md` Sprint 6, "Bugfixing-Durchgang" (bisher ohne Notiz,
+jetzt erste Notiz ergänzt).
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).

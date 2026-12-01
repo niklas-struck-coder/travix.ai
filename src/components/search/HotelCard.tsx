@@ -1,7 +1,7 @@
 import { Star, MapPin, Check } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { formatOfferPrice } from '@/lib/format'
+import { formatOfferPrice, formatRating } from '@/lib/format'
 import type { StayOffer } from '@/types/stays'
 
 interface HotelCardProps {
@@ -22,7 +22,7 @@ export function HotelCard({ offer, onSelect, selected }: HotelCardProps) {
           {offer.rating !== null && (
             <span className="flex shrink-0 items-center gap-0.5 text-xs font-medium text-gold">
               <Star className="size-3.5 fill-gold" />
-              {offer.rating.toFixed(1)}
+              {formatRating(offer.rating)}
             </span>
           )}
         </div>

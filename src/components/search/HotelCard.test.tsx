@@ -34,13 +34,14 @@ describe('HotelCard', () => {
   it('does not show a rating when rating is null', () => {
     render(<HotelCard offer={baseOffer} />)
 
-    expect(screen.queryByText(/^\d\.\d$/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/^\d,\d$/)).not.toBeInTheDocument()
   })
 
-  it('shows the rating rounded to one decimal when present', () => {
+  it('shows the rating rounded to one decimal in German locale when present', () => {
     render(<HotelCard offer={{ ...baseOffer, rating: 4.567 }} />)
 
-    expect(screen.getByText('4.6')).toBeInTheDocument()
+    expect(screen.getByText('4,6')).toBeInTheDocument()
+    expect(screen.queryByText('4.6')).not.toBeInTheDocument()
   })
 
   it('does not show an address when it is empty', () => {

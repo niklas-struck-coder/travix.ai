@@ -19,6 +19,11 @@ export function formatOfferPrice(amount: string, currency: string): string {
   }
 }
 
+/** Formats a rating value to one decimal in German locale, e.g. 4.567 -> "4,6". */
+export function formatRating(rating: number): string {
+  return rating.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+}
+
 /** Formats an ISO-8601 timestamp as a "HH:MM" local time, e.g. for flight/train offers. */
 export function formatTime(isoString: string): string {
   if (!isoString) return '—'
