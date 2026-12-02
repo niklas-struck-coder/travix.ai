@@ -34163,3 +34163,69 @@ Merge nach `main` dem Freigabe-Chef-Skill vorbehalten ist.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-12-02, ca. 23:10 UTC (209. Lauf — kein neuer sicherer Punkt gefunden)
+
+**Vorbereitung:** `it-chef/auto` von `origin/it-chef/auto` übernommen
+(letzter Commit: 208. Lauf, `30395c2`, kein neuer sicherer Punkt
+gefunden). `origin/main` weiterhin unverändert seit `fe1300e`
+(2026-10-23) und vollständig in `it-chef/auto` enthalten, kein Merge
+nötig. `npm ci` fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b`
+(0 Fehler), `npm run lint` (0 Fehler, auch bei direktem `npx eslint .`
+ohne Kürzung keine Warnungen), `npx vitest run` (88 Testdateien, 600
+Tests, alle grün), `npm run build` (0 Typfehler, Hauptbundle
+690,10 kB / 213,39 kB gzip, unveränderte Chunk-Size-Warnung, identisch
+zum 208. Lauf), `npm audit` (0 Schwachstellen).
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+durchgesehen — alle offenen Punkte bleiben aus denselben, seit vielen
+Läufen dokumentierten Gründen blockiert (fehlende Base44/Gemini-
+Credentials für 2.0/4.1-4.3, offene Produkt-/Architekturentscheidungen
+für 7.4/8.2-8.9/8.12/Backend/Zahlungsprozess, fehlende
+Datenmodell-Felder für 6.2/6.6-6.7/7.12, fehlende Zug/Bus/Fähre-
+Datenquelle für 5.7, Rechtstexte/Impressum/AGB/Datenschutz explizit
+ausgeschlossen). Der Abschnitt "Offene Entscheidungen, die Ni treffen
+muss" am Ende von `ZEITPLAN.md` listet dieselben drei Blocker
+(Backend-Anbieter, Zahlungsprozess, Wochenstunden-Annahme) unverändert.
+
+Eigene, unabhängige Suche mit Fokus auf bisher nicht explizit
+protokollierte Angriffswinkel:
+- `.sort(...)`-Aufrufe codeweit: 0 Treffer — kein Risiko einer
+  impliziten String-Sortierung bei Zahlen (z. B. Preisen/Daten).
+- Alle vergebenen `id="..."`-Attribute auf Formularfeldern codeweit
+  aufgelistet und gegen ihre Render-Stelle geprüft: ausschließlich in
+  Komponenten, die höchstens einmal pro Seite gerendert werden
+  (Wizards, Dialoge, Einstellungsseiten) — keine Gefahr doppelter
+  DOM-IDs durch Listen-Wiederholung.
+- `index.html`: Viewport-Meta ohne `maximum-scale`/`user-scalable=no`
+  — kein WCAG-1.4.4-Zoom-Lock.
+- Pflichtfelder in `FlightWizard.tsx`/`HotelWizard.tsx` tragen bereits
+  natives `required` plus `aria-invalid`/`aria-describedby` bei
+  Validierungsfehlern (Start/Ziel-Kollision) — kein Lückenfund.
+- `EditMode.tsx`-Preisfeld bewusst als freier Text geprüft (kein
+  numerischer Parse-Bug möglich, da nirgends arithmetisch verrechnet —
+  `CostBreakdown`/`calculateCosts` bleiben wie dokumentiert blockiert).
+
+**Ergebnis:** Kein Punkt erfüllt heute alle vier Sicherheitskriterien
+bei gleichzeitig echtem, neuem, eigenständig umsetzbarem Fund. Die
+heute zusätzlich geprüften Angriffswinkel (Sortierfunktionen,
+doppelte Formular-IDs, Zoom-Lock im Viewport, native
+Pflichtfeld-Validierung, Preisfeld-Robustheit) ergaben ebenfalls keinen
+Fund. Keine Code-Änderung außer diesem Log-Eintrag. Regressionsschutz-
+Baseline unverändert grün.
+
+**Hinweis für Ni (kein autonomer Eingriff):** `origin/main` ist
+weiterhin seit `fe1300e` (2026-10-23) unverändert, während
+`it-chef/auto` seitdem um 190 Commits vorausläuft (209 Läufe) — der
+Freigabe-Chef-Skill scheint weiterhin seit über fünf Wochen nicht mehr
+gelaufen zu sein. Zusätzlich fällt auf: `ZEITPLAN.md`s Launch-Woche-
+Abschnitt nennt als Ziel "Release 01.12.2026" — dieses Datum liegt
+mittlerweile einen Tag in der Vergangenheit, ohne dass `main` die
+seitdem auf `it-chef/auto` (und laut `marketing-chef-auto-log.md`/
+`support-chef-auto-log.md` vermutlich auch auf den anderen
+*-auto-Branches) gesammelten Fixes/Inhalte enthält. Reine Beobachtung,
+keine Aktion meinerseits, da ein Merge nach `main` dem
+Freigabe-Chef-Skill vorbehalten ist.
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
