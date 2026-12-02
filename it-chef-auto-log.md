@@ -34095,3 +34095,71 @@ Merge nach `main` dem Freigabe-Chef-Skill vorbehalten ist.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-12-02, ca. 22:10 UTC (208. Lauf — kein neuer sicherer Punkt gefunden)
+
+**Vorbereitung:** `it-chef/auto` von `origin/it-chef/auto` übernommen
+(letzter Commit: 207. Lauf, `5e5e04d`, kein neuer sicherer Punkt
+gefunden). `origin/main` weiterhin unverändert seit `fe1300e`
+(2026-10-23) und vollständig in `it-chef/auto` enthalten, kein Merge
+nötig. `npm ci` fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b`
+(0 Fehler), `npm run lint` (0 Fehler), `npx vitest run` (88
+Testdateien, 600 Tests, alle grün), `npm run build` (0 Typfehler,
+Hauptbundle 690,10 kB / 213,39 kB gzip, unveränderte Chunk-Size-
+Warnung, identisch zum 207. Lauf), `npm audit` (0 Schwachstellen).
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+durchgesehen — alle offenen Punkte bleiben aus denselben, seit vielen
+Läufen dokumentierten Gründen blockiert (fehlende Base44/Gemini-
+Credentials für 2.0/4.1-4.3, offene Produkt-/Architekturentscheidungen
+für 7.4/8.2-8.9/8.12/Backend, fehlende Datenmodell-Felder für
+6.2/6.6-6.7/7.12, fehlende Zug/Bus/Fähre-Datenquelle für 5.7,
+Rechtstexte).
+
+Eigene, unabhängige Suche mit Fokus auf bisher nicht explizit
+protokollierte Angriffswinkel:
+- `target="_blank"` codeweit: 0 Treffer — kein Reverse-Tabnabbing-
+  Risiko durch fehlendes `rel="noopener noreferrer"` vorhanden.
+  `window.open(...)`: ebenfalls 0 Treffer.
+- Array-Index als React-`key` (`key={index}`/`key={i}`): zwei
+  Vorkommen (`FlightCard.tsx` Flugsegmente, `SearchErrorAlert.tsx`
+  Fehlerliste) geprüft — beide rendern eine innerhalb des Renders
+  statische, nicht umsortierbare Liste ohne Einfüge-/Entfern-
+  Interaktion, also kein tatsächlicher Bug, nur Geschmacksfrage ohne
+  beobachtbares Fehlverhalten — kein Fix aufgenommen.
+- Icon-only-`Button`s (`size="icon"`) codeweit aufgelistet
+  (`Buchung.tsx`, `Kalender.tsx`): alle mit `aria-label` versehen,
+  kein Accessibility-Fund.
+- `index.html`: `lang="de"` gesetzt, Viewport/Favicon/Title vorhanden
+  — keine fehlende Grundauszeichnung.
+- Alle `fetch(...)`-Aufrufe codeweit (nur `src/lib/duffel/client.ts`)
+  auf fehlendes Abort-/Cleanup-Handling geprüft: Datei enthält aktuell
+  nur Typdefinitionen/Platzhalter ohne echten Request, kein Leck.
+- `ErrorBoundary`/404-Route (`NichtGefunden`) vorhanden und in
+  `App.tsx`/`routes.tsx` korrekt eingebunden, kein Lückenfund.
+- `@ts-expect-error`/`@ts-ignore`/`eslint-disable` codeweit: alle
+  Treffer ausschließlich in Testdateien (`ChatInput.test.tsx` u.ä.)
+  zur gezielten Globals-Manipulation, kein verstecktes Problem in
+  Anwendungscode.
+- `localStorage`-Zugriffe codeweit: ausschließlich in `tripStorage.ts`
+  (bereits mit `try`/`catch` abgesichert, siehe Vorläufe) und in
+  Testdateien — kein neuer ungeschützter Zugriff.
+
+**Ergebnis:** Kein Punkt erfüllt heute alle vier Sicherheitskriterien
+bei gleichzeitig echtem, neuem, eigenständig umsetzbarem Fund. Die
+heute zusätzlich geprüften Angriffswinkel (Reverse-Tabnabbing,
+Listen-Keys, Icon-Button-Labels, HTML-Grundauszeichnung, Fetch-
+Cleanup, Error-Boundary/404-Abdeckung, unterdrückte Typ-/Lint-Fehler,
+`localStorage`-Zugriffe) ergaben ebenfalls keinen Fund. Keine
+Code-Änderung außer diesem Log-Eintrag. Regressionsschutz-Baseline
+unverändert grün.
+
+**Hinweis für Ni (kein autonomer Eingriff):** `origin/main` ist
+weiterhin seit `fe1300e` (2026-10-23) unverändert, während
+`it-chef/auto` seitdem um 189 Commits vorausläuft (208 Läufe) — der
+Freigabe-Chef-Skill scheint weiterhin seit über fünf Wochen nicht mehr
+gelaufen zu sein. Reine Beobachtung, keine Aktion meinerseits, da ein
+Merge nach `main` dem Freigabe-Chef-Skill vorbehalten ist.
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
