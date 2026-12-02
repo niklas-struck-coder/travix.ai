@@ -33896,3 +33896,60 @@ und gepusht, damit der Lauf dokumentiert ist.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-12-02, ca. 00:15 UTC (205. Lauf)
+
+**Vorbereitung:** `it-chef/auto` von `origin/it-chef/auto` übernommen
+(letzter Commit: 204. Lauf, kein neuer sicherer Punkt gefunden).
+`origin/main` unverändert seit `fe1300e` (2026-10-23) weiterhin
+vollständig enthalten, kein Merge nötig. `npm ci` fehlerfrei, Baseline
+frisch durchlaufen: `npx tsc -b` (0 Fehler), `npm run lint` (0 Fehler),
+`npx vitest run` (88 Testdateien, 600 Tests, alle grün), `npm run
+build` (0 Typfehler, unveränderte Chunk-Size-Warnung), `npm audit` (0
+Schwachstellen).
+
+**Suche:** `tasks/tasks-prd-travix-platform.md` und `ZEITPLAN.md`
+durchgesehen — die verbleibenden offenen Punkte sind entweder durch
+fehlende Base44/Gemini-Credentials blockiert (4.1-4.3, 2.0), durch eine
+offene Architektur-/Produktentscheidung von Ni blockiert (7.4, 8.2-8.7,
+Backend-Entscheidung) oder benötigen fehlende Datenmodell-Felder, die
+selbst eine Architekturentscheidung wären (6.2, 6.6/6.7, 7.12). Zusätzlich
+eigenständig nach neuen Mustern gesucht: `target="_blank"` ohne
+`rel="noopener"` (keiner gefunden), `console.*`-Aufrufe außerhalb
+bewusster Fehlerprotokollierung (keine gefunden), `.then()`-Ketten ohne
+`.catch()` (nur in bereits mehrfach durchgesehenen Dateien), Listen-Keys
+über `index`/`Math.random()` (nur bei statischen, nicht umsortierbaren
+Listen, unproblematisch).
+
+**Ausgewählter Punkt:** `npm outdated` zeigte 16 Pakete unterhalb ihrer
+laut `package.json` bereits erlaubten Semver-Range. Der bekannte
+`npm update`-Arborist-Bug (seit 130. Lauf wiederholt protokolliert)
+verhindert weiterhin den gebündelten Update-Befehl — neu entdeckt:
+einzelne `npm update <paket>`-Aufrufe sind davon nicht betroffen.
+
+**Warum sicher genug:** Kein Bezug zu Auth, Zahlungen, Nutzerdaten oder
+rechtlichen Texten. Keine offene Produkt-/Architekturentscheidung — alle
+16 Updates liegen innerhalb der in `package.json` bereits erlaubten
+Ranges, `package.json` selbst bleibt unverändert, nur
+`package-lock.json`. Klar beschrieben (konkrete Liste aus `npm
+outdated`). Objektiv prüfbar: Typecheck/Lint/Tests/Build vorher/nachher.
+
+**Umsetzung:** Alle 16 veralteten Pakete (`@tailwindcss/vite`,
+`@testing-library/jest-dom`, `@testing-library/react`, `@types/leaflet`,
+`@types/node`, `@types/react`, `@types/react-dom`, `radix-ui`, `react`,
+`react-dom`, `recharts`, `tailwind-merge`, `tailwindcss`,
+`typescript-eslint`, `framer-motion`, `jsdom`, `lucide-react`) einzeln
+per `npm update <paket>` aktualisiert. `git diff package.json` zeigt
+keine Änderung, nur `package-lock.json`. Danach frischer `npm ci`: `npx
+tsc -b` (0 Fehler), `npm run lint` (0 Fehler), `npx vitest run` (88
+Testdateien, 600 Tests, alle grün, unverändert), `npm run build` (0
+Typfehler, unveränderte Chunk-Size-Warnung, Hauptbundle minimal
+661,43 kB → 690,10 kB durch die neue React-Patch-Version, keine neue
+Abhängigkeit), `npm audit` (0 Schwachstellen) liefen vor dem Commit
+grün. Verbleibende `npm outdated`-Zeilen sind ausschließlich
+Major-Versionssprünge außerhalb der erlaubten Range (`vite`, `vitest`,
+`eslint`, `typescript`, u. a.) und bleiben bewusst unangetastet — das
+wäre eine eigene Architekturentscheidung.
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).

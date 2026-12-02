@@ -4457,6 +4457,37 @@ Status-Symbole: ✅ fertig · 🟢 läuft/gestartet · 🟡 teilweise fertig ·
   grün, unverändert), `npm run build` (0 Typfehler, Hauptbundle minimal
   660,10 kB → 661,43 kB durch die Patch-Versionen, unveränderte
   Chunk-Size-Warnung) liefen vor dem Commit grün.
+  Vom autonomen IT-Chef-Lauf am 02.12. (205. Lauf) `npm outdated`
+  geprüft: 16 Pakete lagen unterhalb ihrer laut `package.json` bereits
+  erlaubten Semver-Range ("Wanted" > "Current"), u. a. `react`/
+  `react-dom` (19.2.8 → 19.3.1), `radix-ui` (1.6.7 → 1.8.1),
+  `lucide-react` (1.29.0 → 1.85.0), `recharts`, `tailwindcss`,
+  `@tailwindcss/vite`, `tailwind-merge`, `framer-motion`, `jsdom`,
+  `typescript-eslint` sowie mehrere `@types/*`-Pakete. Der globale
+  `npm update`-Befehl schlägt dabei weiterhin mit dem seit dem 130. Lauf
+  wiederholt protokollierten internen npm-Arborist-Fehler fehl
+  (`TypeError: Cannot read properties of null (reading 'edgesOut')`) —
+  neu entdeckt: einzelne `npm update <paket>`-Aufrufe (ein Paket pro
+  Befehl) sind von diesem Bug nicht betroffen und laufen fehlerfrei
+  durch. Erfüllt alle vier Sicherheitskriterien: kein Auth-/Zahlungs-/
+  Nutzerdaten-/Rechtstext-Bezug, keine Architekturentscheidung
+  (ausschließlich bereits erlaubte Semver-Ranges, `package.json` bleibt
+  unverändert, nur `package-lock.json`), klar abgegrenzt (konkrete Liste
+  aus `npm outdated`), objektiv prüfbar (Typecheck/Lint/Tests/Build
+  vorher/nachher). Fix: alle 16 Pakete einzeln per `npm update <paket>`
+  aktualisiert. `git diff package.json` zeigt keine Änderung, nur
+  `package-lock.json` wurde aktualisiert. `npm ci` (frischer
+  `node_modules`-Ordner nach dem Update) fehlerfrei, `npx tsc -b` (0
+  Fehler), `npm run lint` (0 Fehler), `npx vitest run` (88 Testdateien,
+  600 Tests, alle grün, unverändert), `npm run build` (0 Typfehler,
+  unveränderte Chunk-Size-Warnung, Hauptbundle 690,10 kB / 213,39 kB
+  gzip — Differenz zu vorher rein durch die neue
+  `react`/`react-dom`-Patch-Version, keine neue Abhängigkeit), `npm
+  audit` (0 Schwachstellen) liefen vor dem Commit grün. Die verbliebenen
+  `npm outdated`-Zeilen sind ausschließlich Major-Versionssprünge
+  außerhalb der erlaubten Range (z. B. `vite` 6→8, `vitest` 4→5,
+  `eslint` 9→10, `typescript` 5→7) und bleiben bewusst unangetastet —
+  das wäre eine eigene, nicht-triviale Architekturentscheidung.
 - [ ] Bugfixing-Durchgang — vom autonomen IT-Chef-Lauf am 01.12. (200.
   Lauf) eine eigenständig gefundene Lücke geschlossen: `HotelCard.tsx`
   formatierte die Sterne-Bewertung mit `rating.toFixed(1)` und zeigte
