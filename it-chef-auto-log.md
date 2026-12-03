@@ -34350,3 +34350,78 @@ Freigabe-Chef-Skill vorbehalten ist.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+
+## 2026-12-03, ca. 02:10 UTC (212. Lauf — kein neuer sicherer Punkt gefunden)
+
+**Vorbereitung:** `it-chef/auto` von `origin/it-chef/auto` übernommen
+(letzter Commit: 211. Lauf, `6a7fe2c`). `origin/main` weiterhin
+unverändert seit `fe1300e` (2026-10-23) und vollständig in
+`it-chef/auto` enthalten, kein Merge nötig. `npm ci` fehlerfrei,
+Baseline frisch durchlaufen: `npx tsc -b` (0 Fehler), `npm run lint`
+(0 Fehler), `npx vitest run` (88 Testdateien, 600 Tests, alle grün),
+`npm audit --omit=dev` (0 Schwachstellen), `npm run build` (0
+Typfehler, Hauptbundle unverändert 690,09 kB / 213,38 kB gzip,
+`Kartenansicht`-Chunk weiterhin separat).
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+durchgesehen — alle offenen Checkboxen bleiben aus denselben, seit
+vielen Läufen dokumentierten Gründen blockiert (fehlende
+Base44/Gemini-Credentials, offene Produkt-/Architekturentscheidungen,
+fehlende Datenmodell-Felder, fehlende Zug/Bus/Fähre-Datenquelle).
+
+`npm outdated` zeigt diesmal 0 Zeilen innerhalb der erlaubten
+Semver-Ranges (die letzte verbleibende `Wanted`-Zeile, `lucide-react`,
+wurde bereits im 210. Lauf geschlossen) — alle verbliebenen Einträge
+(`vite` 6→8, `vitest` 4→5, `eslint` 9→10, `typescript` 5→7,
+`@vitejs/plugin-react` 4→6, `@testing-library/jest-dom` 7→8, `jsdom`
+30→31, `framer-motion` 13→14 u. a.) sind Major-Sprünge außerhalb der
+erlaubten Range und bleiben bewusst unangetastet.
+
+Eigene, unabhängige Suche mit Fokus auf bisher nicht explizit
+protokollierte Angriffswinkel:
+- `addEventListener`/`removeEventListener`/`setInterval` codeweit
+  geprüft: nur zwei Stellen (`useChat.ts` `beforeunload`, bereits mit
+  Cleanup; `utils.ts` `focusPageHeading()`, bereits mit `{ once: true }`
+  selbst-entfernend) — kein Leck gefunden.
+- `Math.random()`/`parseInt()` ohne Radix codeweit geprüft: nur ein
+  harmloser Treffer (`mockAdvisor.ts`, Zufallsziel-Auswahl, kein Bug).
+- Deutsche Singular/Plural-Stellen (`Entwurf`/`Entwürfe`,
+  `Aktivität(en)` in `Dashboard.tsx`, `Buchung.tsx`,
+  `Reiseentwuerfe.tsx`) geprüft: alle bereits korrekt mit
+  `=== 1 ? … : …`.
+- `src/lib/format.ts`/`calendarUtils.ts` komplett erneut gegen Edge
+  Cases gelesen (leere/kaputte ISO-Strings, Rundung, Monatswechsel/
+  Jahreswechsel im Kalendergrid): kein neuer Fund, alles bereits wie
+  dokumentiert robust.
+- Icon-only-Buttons codeweit auf fehlendes `aria-label`/`sr-only`
+  stichprobenartig geprüft (u. a. `sheet.tsx`, `dialog.tsx`): bereits
+  korrekt über `sr-only`-Text abgedeckt.
+- `routes.tsx` erneut gelesen: Lazy-Loading der Kartenansicht (193.
+  Lauf) weiterhin die einzige sinnvolle Chunk-Trennung; ein Aufsplitten
+  weiterer Seiten ohne konkreten, bereits abgegrenzten Auftrag wäre
+  heute eine eigene Architektur-Abwägung (welche Seite, welcher
+  Fallback-Text, welche Regressionsgefahr) und erfüllt damit
+  Kriterium 3 nicht.
+
+**Ergebnis:** Kein Punkt erfüllt heute alle vier Sicherheitskriterien
+bei gleichzeitig echtem, neuem, eigenständig umsetzbarem Fund. Keine
+Code-Änderung außer diesem Log-Eintrag. Regressionsschutz-Baseline
+unverändert grün.
+
+**Hinweis für Ni (kein autonomer Eingriff, aber zunehmend dringlich):**
+`origin/main` ist weiterhin seit `fe1300e` (2026-10-23) unverändert,
+während `it-chef/auto` seitdem um 193 Commits vorausläuft (212 Läufe)
+— der Freigabe-Chef-Skill scheint seit über sechs Wochen nicht mehr
+gelaufen zu sein. Das in `ZEITPLAN.md` festgehaltene Launch-Woche-Ziel
+"Release 01.12.2026" liegt nun bereits zwei Tage in der Vergangenheit,
+ohne dass `main` auch nur einen der seit Ende Oktober gesammelten Fixes
+von IT-Chef, Marketing-Chef oder Support-Chef enthält. Reine
+Beobachtung, keine Aktion meinerseits, da ein Merge nach `main` dem
+Freigabe-Chef-Skill vorbehalten ist — aber dieser Punkt ist inzwischen
+wiederholt genug aufgefallen, dass ich ihn Ni über eine
+Push-Benachrichtigung dieses Laufs direkt melde, statt nur im Log zu
+vermerken.
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
