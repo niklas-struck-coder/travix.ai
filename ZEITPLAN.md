@@ -4488,6 +4488,19 @@ Status-Symbole: ✅ fertig · 🟢 läuft/gestartet · 🟡 teilweise fertig ·
   außerhalb der erlaubten Range (z. B. `vite` 6→8, `vitest` 4→5,
   `eslint` 9→10, `typescript` 5→7) und bleiben bewusst unangetastet —
   das wäre eine eigene, nicht-triviale Architekturentscheidung.
+  Vom autonomen IT-Chef-Lauf am 03.12. (210. Lauf) den seitdem neu
+  aufgetauchten Rest non-breaking nachgezogen: `npm outdated` zeigte nur
+  noch `lucide-react` (1.85.0 → 1.86.0) unterhalb seiner laut
+  `package.json` erlaubten Range (`^1.0.0`), alle übrigen Zeilen bleiben
+  dieselben bewusst unangetasteten Major-Sprünge wie am 02.12. Fix:
+  `npm update lucide-react`, `package.json` unverändert (`git diff`
+  zeigt 0 Zeilen), nur `package-lock.json` aktualisiert. `npm ci`
+  (frischer `node_modules`-Ordner) fehlerfrei, `npx tsc -b` (0 Fehler),
+  `npm run lint` (0 Fehler), `npx vitest run` (88 Testdateien, 600
+  Tests, alle grün, unverändert), `npm run build` (0 Typfehler,
+  unveränderte Chunk-Size-Warnung, Hauptbundle 690,09 kB / 213,38 kB
+  gzip, Differenz zu vorher rein durch die neue Patch-Version), `npm
+  audit` (0 Schwachstellen) liefen vor dem Commit grün.
 - [ ] Bugfixing-Durchgang — vom autonomen IT-Chef-Lauf am 01.12. (200.
   Lauf) eine eigenständig gefundene Lücke geschlossen: `HotelCard.tsx`
   formatierte die Sterne-Bewertung mit `rating.toFixed(1)` und zeigte

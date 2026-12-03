@@ -34229,3 +34229,62 @@ Freigabe-Chef-Skill vorbehalten ist.
 
 **Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
 ist Teil desselben Commits).
+
+## 2026-12-03, ca. 00:10 UTC (210. Lauf — npm-outdated-Rest non-breaking nachgezogen)
+
+**Vorbereitung:** `it-chef/auto` von `origin/it-chef/auto` übernommen
+(letzter Commit: 209. Lauf, `46b2305`, kein neuer sicherer Punkt
+gefunden). `origin/main` weiterhin unverändert seit `fe1300e`
+(2026-10-23) und vollständig in `it-chef/auto` enthalten, kein Merge
+nötig. `npm ci` fehlerfrei, Baseline frisch durchlaufen: `npx tsc -b`
+(0 Fehler), `npm run lint` (0 Fehler), `npx vitest run` (88
+Testdateien, 600 Tests, alle grün), `npm run build` (0 Typfehler,
+Hauptbundle 690,10 kB / 213,39 kB gzip, identisch zum 209. Lauf), `npm
+audit` (0 Schwachstellen).
+
+**Suche:** `ZEITPLAN.md`/`tasks/tasks-prd-travix-platform.md` erneut
+durchgesehen — alle offenen Punkte bleiben aus denselben, seit vielen
+Läufen dokumentierten Gründen blockiert (fehlende Base44/Gemini-
+Credentials, offene Produkt-/Architekturentscheidungen für
+Backend/Zahlungsprozess/7.4/8.x, fehlende Datenmodell-Felder, fehlende
+Zug/Bus/Fähre-Datenquelle, Rechtstexte explizit ausgeschlossen).
+
+`npm outdated` zeigte diesmal nur eine einzige Zeile unterhalb der
+laut `package.json` bereits erlaubten Semver-Range: `lucide-react`
+1.85.0 → 1.86.0 (Wanted). Alle anderen seit dem 205. Lauf dokumentierten
+Major-Sprünge außerhalb der erlaubten Range (`vite` 6→8, `vitest` 4→5,
+`eslint` 9→10, `typescript` 5→7 u. a.) bleiben unverändert und bewusst
+unangetastet. Erfüllt alle vier Sicherheitskriterien: kein Bezug zu
+Auth/Zahlungen/Nutzerdaten/rechtlichen Texten, keine
+Architekturentscheidung (reine Patch-Version innerhalb der schon in
+`package.json` erlaubten Range, die Datei selbst bleibt unverändert),
+klar abgegrenzt (einzige `npm outdated`-Zeile), objektiv prüfbar
+(Typecheck/Lint/Tests/Build vorher/nachher).
+
+**Fix:** `npm update lucide-react`. `git diff package.json` zeigt 0
+Zeilen, nur `package-lock.json` aktualisiert. `npm ci` (frischer
+`node_modules`-Ordner nach dem Update) fehlerfrei, `npx tsc -b` (0
+Fehler), `npm run lint` (0 Fehler), `npx vitest run` (88 Testdateien,
+600 Tests, alle grün, unverändert), `npm run build` (0 Typfehler,
+unveränderte Chunk-Size-Warnung, Hauptbundle 690,09 kB / 213,38 kB
+gzip — minimale Differenz zu vorher rein durch die neue Patch-Version),
+`npm audit` (0 Schwachstellen) liefen vor dem Commit grün.
+`ZEITPLAN.md` (Bookkeeping unter dem bestehenden npm-outdated-Punkt)
+mit demselben Commit aktualisiert.
+
+**Ergebnis:** Ein sicherer, kleiner Punkt umgesetzt (npm-outdated-Rest
+`lucide-react`). Keine neue Bug-/Accessibility-Lücke bei der
+begleitenden Durchsicht gefunden.
+
+**Hinweis für Ni (kein autonomer Eingriff):** `origin/main` ist
+weiterhin seit `fe1300e` (2026-10-23) unverändert, während
+`it-chef/auto` seitdem um 191 Commits vorausläuft (210 Läufe) — der
+Freigabe-Chef-Skill scheint weiterhin seit über fünf Wochen nicht mehr
+gelaufen zu sein, und laut `ZEITPLAN.md` liegt das Launch-Woche-Ziel
+"Release 01.12.2026" nun bereits zwei Tage in der Vergangenheit, ohne
+dass `main` die seitdem gesammelten Fixes enthält. Reine Beobachtung,
+keine Aktion meinerseits, da ein Merge nach `main` dem
+Freigabe-Chef-Skill vorbehalten ist.
+
+**Commit:** siehe Git-Historie auf `it-chef/auto` (dieser Log-Eintrag
+ist Teil desselben Commits).
